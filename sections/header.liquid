@@ -27,7 +27,7 @@
     </a>
     <div class="header__right">
       <button class="icon-btn" data-open-search aria-label="Search">{% render 'icon', name: 'search' %}</button>
-      <a class="icon-btn hide-mobile" href="{{ routes.account_url }}" aria-label="Account">{% render 'icon', name: 'user' %}</a>
+      <a class="icon-btn hide-mobile" href="/pages/account" aria-label="Account">{% render 'icon', name: 'user' %}</a>
       <a class="icon-btn" href="/pages/wishlist" aria-label="Favourites">{% render 'icon', name: 'heart' %}<span class="count-badge" data-wish-count></span></a>
       <button class="icon-btn" data-open-cart aria-label="Open cart">{% render 'icon', name: 'cart' %}<span class="count-badge" data-cart-count data-count="{{ cart.item_count }}">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></button>
     </div>

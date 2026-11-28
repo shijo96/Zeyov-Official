@@ -1,0 +1,138 @@
+{%- liquid
+  assign acct = routes.account_url
+  assign order_count = 0
+  if customer
+    assign order_count = customer.orders_count
+  endif
+-%}
+<style>
+  .ahub{max-width:620px;margin:0 auto;padding-block:18px 40px;display:grid;gap:18px}
+  .ahub__hero{position:relative;overflow:hidden;border-radius:22px;padding:26px 22px 22px;background:radial-gradient(120% 90% at 85% 0%,#3a2a12 0%,var(--ink) 58%);color:#f4e9d6;display:grid;gap:14px;box-shadow:var(--shadow)}
+  .ahub__hero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(227,184,95,.25)}
+  .ahub__who{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+  .ahub__av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--gold-grad,linear-gradient(135deg,#d9ad55,#b98a3e));color:#fff;font:600 24px/1 var(--font-display);box-shadow:0 0 0 3px rgba(227,184,95,.25)}
+  .ahub__who h1{font:500 clamp(24px,6vw,30px)/1.15 var(--font-display);color:#fff}
+  .ahub__who p{font-size:13px;color:#cbbda6;word-break:break-all}
+  .ahub__stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}
+  .ahub__stats a,.ahub__stats div{display:grid;gap:2px;padding:12px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);text-align:center}
+  .ahub__stats b{font:600 20px/1 var(--font-display);color:#e3b85f}
+  .ahub__stats span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#cbbda6}
+  .ahub__promo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+  .ahub__promo b{font:600 15px/1.3 var(--font-display)}
+  .ahub__promo small{display:block;font-size:12px;color:var(--muted)}
+  .ahub__promo .btn{min-height:38px;padding:0 16px;font-size:10.5px;flex:none}
+  .ahub__group{display:grid;gap:8px}
+  .ahub__label{font:500 11px/1 var(--font-body);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+  .ahub__list{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .ahub__row{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);transition:background .2s}
+  .ahub__row:first-child{border-top:0}
+  .ahub__row:hover{background:var(--surface)}
+  .ahub__ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);color:var(--text)}
+  .ahub__row b{display:block;font:600 14.5px/1.3 var(--font-body)}
+  .ahub__row small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .ahub__row--out b{color:#9B1C14}
+  .ahub__row--out .ahub__ic{background:#FDE8E6;color:#9B1C14}
+  .ahub__login{display:grid;gap:14px;padding:28px 22px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);text-align:center;justify-items:center}
+  .ahub__login h1{font:500 clamp(26px,6.5vw,34px)/1.15 var(--font-display)}
+  .ahub__perks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:4px}
+  .ahub__perks div{display:grid;gap:6px;justify-items:center;font-size:11.5px;color:var(--muted);padding:12px 6px;border-radius:14px;background:var(--surface)}
+  .ahub__perks svg{color:var(--gold)}
+  .ahub__help{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ahub__help a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:500}
+  .ahub svg{width:20px;height:20px;flex:none}
+  .ahub__row > svg{width:18px;height:18px;color:var(--muted)}
+  .ahub__row > svg.chev{transform:rotate(-90deg)}
+  .ahub__perks svg{width:22px;height:22px}
+  .ahub .btn svg,.ahub__help svg{width:18px;height:18px}
+  @media (min-width:990px){.ahub{padding-block:36px 64px}}
+</style>
+
+<div class="wrap">
+  <div class="ahub">
+  {%- if customer -%}
+    {%- liquid
+      assign first = customer.first_name | default: customer.name | default: 'there'
+      assign initial = first | slice: 0 | upcase
+      if customer.first_name == blank and customer.email
+        assign initial = customer.email | slice: 0 | upcase
+      endif
+      assign since = customer.created_at | date: '%Y'
+    -%}
+    <section class="ahub__hero" aria-label="Your profile">
+      <span class="eyebrow">Welcome back</span>
+      <div class="ahub__who">
+        <span class="ahub__av" aria-hidden="true">{{ initial }}</span>
+        <div><h1>Hello, {{ first | escape }}</h1><p>{{ customer.email }}</p></div>
+      </div>
+      <div class="ahub__stats">
+        <a href="/pages/orders"><b>{{ order_count }}</b><span>Orders</span></a>
+        <a href="/pages/wishlist"><b data-wishlist-count>♡</b><span>Wishlist</span></a>
+        <div><b>{{ since }}</b><span>Member since</span></div>
+      </div>
+    </section>
+
+    {%- if order_count == 0 -%}
+    <a class="ahub__promo" href="{{ routes.all_products_collection_url }}?sort_by=created-descending">
+      <span><b>Create your first order</b><small>Free delivery on every order · COD available</small></span>
+      <span class="btn btn--gold">Shop now</span>
+    </a>
+    {%- else -%}
+    <a class="ahub__promo" href="/search?q=christmas&type=product">
+      <span><b>🎄 The Christmas Collection is live</b><small>2 pcs = 5% off · 3 pcs = 10% off</small></span>
+      <span class="btn btn--gold">Explore</span>
+    </a>
+    {%- endif -%}
+
+    <div class="ahub__group">
+      <span class="ahub__label">How you shop</span>
+      <nav class="ahub__list" aria-label="Orders and shopping">
+        <a class="ahub__row" href="/pages/orders"><span class="ahub__ic">{% render 'icon', name: 'orders' %}</span><span><b>My orders</b><small>Status, tracking and reviews for every order</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row" href="/pages/track-order"><span class="ahub__ic">{% render 'icon', name: 'truck' %}</span><span><b>Track order</b><small>Follow your shipment step by step</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row" href="{{ acct }}"><span class="ahub__ic">{% render 'icon', name: 'tag' %}</span><span><b>Invoices</b><small>Open any order and tap Download invoice</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row" href="/pages/contact"><span class="ahub__ic">{% render 'icon', name: 'return' %}</span><span><b>Returns &amp; exchanges</b><small>7-day easy exchange on eligible items</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row" href="/pages/wishlist"><span class="ahub__ic">{% render 'icon', name: 'heart' %}</span><span><b>Wishlist</b><small>Pieces you saved for later</small></span>{% render 'icon', name: 'chev' %}</a>
+      </nav>
+    </div>
+
+    <div class="ahub__group">
+      <span class="ahub__label">Your account</span>
+      <nav class="ahub__list" aria-label="Account settings">
+        <a class="ahub__row" href="https://account.zeyov.com/profile"><span class="ahub__ic">{% render 'icon', name: 'user' %}</span><span><b>Profile</b><small>Name, email and phone number</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row" href="https://account.zeyov.com/profile"><span class="ahub__ic">{% render 'icon', name: 'pin' %}</span><span><b>Addresses</b><small>Save addresses for a faster checkout</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row ahub__row--out" href="{{ routes.account_logout_url }}"><span class="ahub__ic">{% render 'icon', name: 'back' %}</span><span><b>Log out</b><small>Sign out of this device</small></span></a>
+      </nav>
+    </div>
+
+    <div class="ahub__group">
+      <span class="ahub__label">Need help?</span>
+      <div class="ahub__help">
+        <a href="/pages/contact">{% render 'icon', name: 'whatsapp' %} Chat with us</a>
+        <a href="/pages/faq">{% render 'icon', name: 'shield' %} FAQs</a>
+      </div>
+    </div>
+  {%- else -%}
+    <section class="ahub__login">
+      <span class="eyebrow">Zeyov account</span>
+      <h1>Sign in to your account</h1>
+      <p class="muted" style="font-size:14px;max-width:36ch">Track orders, download invoices, save addresses and keep your wishlist in one place.</p>
+      <a class="btn btn--block" href="{{ routes.account_login_url }}?return_url=/pages/account">Sign in or create account {% render 'icon', name: 'arrow' %}</a>
+      <small class="muted">Use Google, Shop or a one-time code on your email. No password needed.</small>
+      <div class="ahub__perks">
+        <div>{% render 'icon', name: 'truck' %}Live order tracking</div>
+        <div>{% render 'icon', name: 'tag' %}Invoices</div>
+        <div>{% render 'icon', name: 'heart' %}Saved wishlist</div>
+      </div>
+    </section>
+    <div class="ahub__group">
+      <span class="ahub__label">Without signing in</span>
+      <nav class="ahub__list">
+        <a class="ahub__row" href="/pages/track-order"><span class="ahub__ic">{% render 'icon', name: 'truck' %}</span><span><b>Track an order</b><small>Use your order number</small></span>{% render 'icon', name: 'chev' %}</a>
+        <a class="ahub__row" href="/pages/contact"><span class="ahub__ic">{% render 'icon', name: 'whatsapp' %}</span><span><b>Contact support</b><small>We reply fast on WhatsApp</small></span>{% render 'icon', name: 'chev' %}</a>
+      </nav>
+    </div>
+  {%- endif -%}
+  </div>
+</div>
+{% schema %}
+{ "name": "Account hub" }
+{% endschema %}

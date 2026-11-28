@@ -1,3 +1,19 @@
+<style>
+  .orders{max-width:760px;margin:0 auto;display:grid;gap:16px;padding-bottom:40px}
+  .orders .coll-hero h1{font-weight:500}
+  .ordercard.step{padding:0;gap:0;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px -22px rgba(40,28,12,.45)}
+  .ordercard > div:first-child{padding:18px 18px 14px;background:linear-gradient(180deg,var(--surface),#fff)}
+  .ordercard > div:first-child b[style]{font:600 18px/1.2 var(--font-display) !important;letter-spacing:-.01em}
+  .ordercard .steps4{padding:14px 12px 16px;border-top:1px solid var(--line)}
+  .ordercard .steps4 .done i{background:var(--gold-grad,var(--gold));border-color:transparent;box-shadow:0 0 0 3px var(--gold-soft)}
+  .ordercard .steps4 .done::before{border-top-color:var(--gold)}
+  .ordercard .steps4 div:first-child::before{display:none}
+  .ordercard .oitem{padding:12px 18px}
+  .ordercard .oitem img{width:64px;height:80px;border-radius:12px}
+  .ordercard .oactions{padding:14px 18px 18px;border-top:1px solid var(--line);background:#fff}
+  .ordercard .oactions .btn{min-height:44px}
+  .status-pill{letter-spacing:.04em}
+</style>
 <div class="wrap">
   <div class="orders" data-orders>
     <div class="coll-hero" style="padding-top:6px"><span class="eyebrow">Orders</span><h1>My Orders</h1><p class="muted">Track every order and review the products you've received.</p></div>
@@ -58,7 +74,7 @@
           {%- endfor -%}
           <div class="oactions">
             <a class="btn btn--sm" href="{{ order.order_status_url | default: order.customer_url }}">{% render 'icon', name: 'box' %} Track order</a>
-            <a class="btn btn--sm btn--outline-gold" href="{{ order.customer_url }}">Details &amp; invoice</a>
+            <a class="btn btn--sm btn--outline-gold" href="{{ order.customer_url }}">{% render 'icon', name: 'tag' %} Invoice &amp; details</a>
             <a class="btn btn--sm btn--outline-gold" href="/pages/contact">Need help?</a>
           </div>
         </article>

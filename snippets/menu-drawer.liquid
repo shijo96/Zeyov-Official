@@ -4,7 +4,7 @@
     <button class="icon-btn" data-close aria-label="Close menu">{% render 'icon', name: 'close' %}</button>
   </div>
   <div class="drawer__body">
-    <a class="drawer-account" href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">
+    <a class="drawer-account" href="/pages/account">
       <span class="tab-ic">{% render 'icon', name: 'user' %}</span>
       <span><b>{% if customer %}Hi {{ customer.first_name | default: 'there' }}{% else %}Sign in{% endif %}</b><small>{% if customer %}Orders, addresses &amp; profile{% else %}Track orders &amp; save addresses{% endif %}</small></span>
       {% render 'icon', name: 'arrow' %}
