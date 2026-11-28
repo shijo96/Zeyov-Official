@@ -1,24 +1,90 @@
 <style>
-  .orders{max-width:760px;margin:0 auto;display:grid;gap:16px;padding-bottom:40px}
+  .orders{max-width:760px;margin:0 auto;display:grid;gap:18px;padding-bottom:44px}
   .orders .coll-hero h1{font-weight:500}
-  .ordercard.step{padding:0;gap:0;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px -22px rgba(40,28,12,.45)}
-  .ordercard > div:first-child{padding:18px 18px 14px;background:linear-gradient(180deg,var(--surface),#fff)}
-  .ordercard > div:first-child b[style]{font:600 18px/1.2 var(--font-display) !important;letter-spacing:-.01em}
-  .ordercard .steps4{padding:14px 12px 16px;border-top:1px solid var(--line)}
-  .ordercard .steps4 .done i{background:var(--gold-grad,var(--gold));border-color:transparent;box-shadow:0 0 0 3px var(--gold-soft)}
-  .ordercard .steps4 .done::before{border-top-color:var(--gold)}
-  .ordercard .steps4 div:first-child::before{display:none}
-  .ordercard .oitem{padding:12px 18px}
-  .ordercard .oitem img{width:64px;height:80px;border-radius:12px}
-  .ordercard .oactions{padding:14px 18px 18px;border-top:1px solid var(--line);background:#fff}
-  .ordercard .oactions .btn{min-height:44px}
-  .status-pill{letter-spacing:.04em}
+  .ostats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ostats div{padding:12px 10px;border-radius:16px;background:#fff;border:1px solid var(--line);text-align:center;display:grid;gap:2px}
+  .ostats b{font:600 22px/1 var(--font-display);color:var(--text)}
+  .ostats span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .ocard{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -28px rgba(40,28,12,.5)}
+  .ocard__head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 18px 16px;background:radial-gradient(130% 120% at 100% 0%,#3a2a12 0%,var(--ink) 60%);color:#f4e9d6}
+  .ocard__eyebrow{font:500 10px/1 var(--font-body);letter-spacing:.28em;text-transform:uppercase;color:#e3b85f}
+  .ocard__no{font:600 22px/1.15 var(--font-display);color:#fff;margin-top:6px}
+  .ocard__meta{font-size:12.5px;color:#cbbda6;margin-top:4px}
+  .opill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;background:rgba(227,184,95,.16);color:#f1cf86;border:1px solid rgba(227,184,95,.35)}
+  .opill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .opill.ok{background:rgba(52,168,83,.16);color:#8fe0a6;border-color:rgba(143,224,166,.35)}
+  .opill.bad{background:rgba(229,72,77,.16);color:#ffb3b0;border-color:rgba(255,179,176,.35)}
+  .otrack{list-style:none;margin:0;padding:18px 14px 16px;display:grid;grid-template-columns:repeat(4,1fr);position:relative;border-bottom:1px solid var(--line)}
+  .otrack::before,.otrack::after{content:"";position:absolute;top:31px;left:12.5%;height:3px;border-radius:3px}
+  .otrack::before{right:12.5%;background:var(--line)}
+  .otrack::after{width:calc(75% * var(--p,0));background:linear-gradient(90deg,#d9ad55,var(--gold))}
+  .otrack li{position:relative;z-index:1;display:grid;justify-items:center;gap:5px;text-align:center;font-size:11.5px;color:var(--muted)}
+  .otrack i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--line);color:transparent}
+  .otrack i svg{width:14px;height:14px}
+  .otrack .is-done{color:var(--text);font-weight:600}
+  .otrack .is-done i{background:linear-gradient(135deg,#d9ad55,var(--gold));border-color:transparent;color:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
+  .olist{list-style:none;margin:0;padding:4px 18px}
+  .olist li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .olist li:first-child{border-top:0}
+  .olist img{width:64px;height:80px;object-fit:cover;border-radius:12px;background:var(--surface)}
+  .olist__t{min-width:0;display:grid;gap:3px}
+  .olist__t b{font:600 14px/1.3 var(--font-body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .olist__t small{font-size:12px;color:var(--muted)}
+  .olist__p{font:600 14px/1 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .olist__act{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px}
+  .olist__act .btn{min-height:34px;padding:0 14px;font-size:10.5px}
+  .olist__act .muted{font-size:11.5px}
+  .osum{margin:0 18px;padding:14px 16px;border-radius:16px;background:var(--surface);display:grid;gap:8px;font-size:13.5px}
+  .osum div{display:flex;justify-content:space-between;gap:10px}
+  .osum dt{color:var(--muted)}
+  .osum dd{margin:0;font-variant-numeric:tabular-nums}
+  .osum .free{color:#1d7a43;font-weight:600}
+  .osum .total{padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--gold) 45%,transparent);font-weight:600}
+  .osum .total dd{font:600 18px/1 var(--font-display)}
+  .opay{display:flex;align-items:center;gap:8px;margin:12px 18px 0;font-size:12.5px;color:var(--muted)}
+  .opay b{color:var(--text)}
+  .opay svg{width:18px;height:18px;color:var(--gold)}
+  .oacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 18px 18px}
+  .oacts .btn{min-height:46px;font-size:11px;gap:8px}
+  .oacts .btn svg{width:18px;height:18px}
+  .oacts .oacts__main{grid-column:1 / -1}
+  .oacts .btn--line{background:#fff;color:var(--text);border-color:var(--line)}
+  .oacts .btn--line:hover{border-color:var(--gold);background:var(--gold-soft);color:var(--text)}
+  @media (min-width:750px){.oacts{grid-template-columns:1.4fr 1fr 1fr}.oacts .oacts__main{grid-column:auto}}
 </style>
 <div class="wrap">
   <div class="orders" data-orders>
     <div class="coll-hero" style="padding-top:6px"><span class="eyebrow">Orders</span><h1>My Orders</h1><p class="muted">Track every order and review the products you've received.</p></div>
     {%- if customer -%}
       {%- paginate customer.orders by 10 -%}
+      {%- liquid
+        assign o_total = 0
+        assign o_transit = 0
+        assign o_done = 0
+        for o in customer.orders
+          assign o_total = o_total | plus: 1
+          if o.fulfillment_status == 'fulfilled' or o.fulfillment_status == 'partial'
+            assign o_d = false
+            for l in o.line_items
+              if l.fulfillment.shipment_status == 'delivered'
+                assign o_d = true
+              endif
+            endfor
+            if o_d
+              assign o_done = o_done | plus: 1
+            else
+              assign o_transit = o_transit | plus: 1
+            endif
+          endif
+        endfor
+      -%}
+      {%- if o_total > 0 -%}
+      <div class="ostats">
+        <div><b>{{ customer.orders_count }}</b><span>Orders</span></div>
+        <div><b>{{ o_transit }}</b><span>On the way</span></div>
+        <div><b>{{ o_done }}</b><span>Delivered</span></div>
+      </div>
+      {%- endif -%}
       {%- for order in customer.orders -%}
         {%- liquid
           assign shipped = false
@@ -35,47 +101,79 @@
               assign delivered = true
             endif
           endfor
+          assign step = 1
+          if confirmed
+            assign step = 2
+          endif
+          if shipped
+            assign step = 3
+          endif
+          if delivered
+            assign step = 4
+          endif
+          assign prog = step | minus: 1 | divided_by: 3.0
+          assign rs = 'Rs. '
         -%}
-        <article class="ordercard step">
-          <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
-            <div><b style="font-size:15px">Order {{ order.name }}</b><div class="muted" style="font-size:12.5px">{{ order.created_at | date: '%d %b %Y' }} · {{ order.item_count }} item{% if order.item_count != 1 %}s{% endif %}</div></div>
-            <div style="text-align:right"><b>{{ order.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</b><br>
-              {%- if order.cancelled -%}<span class="status-pill bad">Cancelled</span>
-              {%- elsif delivered -%}<span class="status-pill ok">Delivered</span>
-              {%- elsif shipped -%}<span class="status-pill ok">Shipped</span>
-              {%- else -%}<span class="status-pill">{{ order.financial_status_label }}</span>{%- endif -%}
+        <article class="ocard">
+          <header class="ocard__head">
+            <div>
+              <span class="ocard__eyebrow">Order</span>
+              <h2 class="ocard__no">{{ order.name }}</h2>
+              <p class="ocard__meta">{{ order.created_at | date: '%d %b %Y' }} · {{ order.item_count }} item{% if order.item_count != 1 %}s{% endif %}</p>
             </div>
-          </div>
+            {%- if order.cancelled -%}<span class="opill bad">Cancelled</span>
+            {%- elsif delivered -%}<span class="opill ok">Delivered</span>
+            {%- elsif shipped -%}<span class="opill">On the way</span>
+            {%- elsif confirmed -%}<span class="opill">Confirmed</span>
+            {%- else -%}<span class="opill">Placed</span>{%- endif -%}
+          </header>
+
           {%- unless order.cancelled -%}
-          <div class="steps4">
-            <div class="done"><i></i>Placed</div>
-            <div class="{% if confirmed %}done{% endif %}"><i></i>Confirmed</div>
-            <div class="{% if shipped %}done{% endif %}"><i></i>Shipped</div>
-            <div class="{% if delivered %}done{% endif %}"><i></i>Delivered</div>
-          </div>
+          <ol class="otrack" style="--p:{{ prog }}" aria-label="Order progress">
+            <li class="is-done"><i>{% render 'icon', name: 'check' %}</i><span>Placed</span></li>
+            <li class="{% if step >= 2 %}is-done{% endif %}"><i>{% render 'icon', name: 'check' %}</i><span>Confirmed</span></li>
+            <li class="{% if step >= 3 %}is-done{% endif %}"><i>{% render 'icon', name: 'check' %}</i><span>Shipped</span></li>
+            <li class="{% if step >= 4 %}is-done{% endif %}"><i>{% render 'icon', name: 'check' %}</i><span>Delivered</span></li>
+          </ol>
           {%- endunless -%}
+
+          <ul class="olist">
           {%- for li in order.line_items -%}
-            <div class="oitem">
-              {%- if li.image -%}{{ li.image | image_url: width: 160 | image_tag: alt: li.title, loading: 'lazy' }}{%- else -%}<img src="{{ 'oversized-tee-250-gsm-french-terry-black.webp' | asset_url }}" alt="">{%- endif -%}
-              <div class="oitem__t">
+            <li>
+              {%- if li.image -%}{{ li.image | image_url: width: 180 | image_tag: alt: li.title, loading: 'lazy' }}{%- else -%}<img src="{{ 'oversized-tee-250-gsm-french-terry-black.webp' | asset_url }}" alt="">{%- endif -%}
+              <div class="olist__t">
                 <b>{{ li.product.title | default: li.title }}</b>
-                <span class="muted">{% unless li.variant.title == 'Default Title' %}{{ li.variant.title }} · {% endunless %}Qty {{ li.quantity }} · {{ li.final_line_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</span>
-                {%- for p in li.properties -%}{%- unless p.first contains '_' or p.last == blank -%}<span class="muted" style="font-size:12px">{{ p.first }}: {% if p.last contains '/uploads/' %}Uploaded{% else %}{{ p.last }}{% endif %}</span>{%- endunless -%}{%- endfor -%}
+                <small>{% unless li.variant.title == 'Default Title' %}Size {{ li.variant.title }} · {% endunless %}Qty {{ li.quantity }}</small>
+                {%- for p in li.properties -%}{%- unless p.first contains '_' or p.last == blank -%}<small>{{ p.first }}: {% if p.last contains '/uploads/' %}Uploaded{% else %}{{ p.last }}{% endif %}</small>{%- endunless -%}{%- endfor -%}
               </div>
-              <div class="oitem__act">
-                {%- if li.fulfillment.tracking_url != blank -%}<a class="btn btn--sm btn--outline-gold" href="{{ li.fulfillment.tracking_url }}" target="_blank" rel="noopener">Track shipment</a>{%- endif -%}
-                {%- if shipped and li.fulfillment and li.product -%}
-                  <button type="button" class="btn btn--sm" data-review-open data-product="{{ li.product.title | escape }}" data-handle="{{ li.product.handle }}" data-order="{{ order.name }}" data-variant="{{ li.variant.title | escape }}">★ Write a review</button>
-                {%- elsif li.product -%}
-                  <span class="muted" style="font-size:12px">You can review this after it's shipped.</span>
-                {%- endif -%}
+              <span class="olist__p">{{ li.final_line_price | money_without_trailing_zeros | replace: rs, '₹' | replace: 'Rs.', '₹' }}</span>
+              {%- if li.fulfillment.tracking_url != blank or shipped -%}
+              <div class="olist__act">
+                {%- if li.fulfillment.tracking_url != blank -%}<a class="btn btn--sm btn--ghost" href="{{ li.fulfillment.tracking_url }}" target="_blank" rel="noopener">Track shipment</a>{%- endif -%}
+                {%- if shipped and li.fulfillment and li.product -%}<button type="button" class="btn btn--sm" data-review-open data-product="{{ li.product.title | escape }}" data-handle="{{ li.product.handle }}" data-order="{{ order.name }}" data-variant="{{ li.variant.title | escape }}">★ Write a review</button>{%- endif -%}
               </div>
-            </div>
+              {%- endif -%}
+            </li>
           {%- endfor -%}
-          <div class="oactions">
-            <a class="btn btn--sm" href="{{ order.order_status_url | default: order.customer_url }}">{% render 'icon', name: 'box' %} Track order</a>
-            <a class="btn btn--sm btn--outline-gold" href="{{ order.customer_url }}">{% render 'icon', name: 'tag' %} Invoice &amp; details</a>
-            <a class="btn btn--sm btn--outline-gold" href="/pages/contact">Need help?</a>
+          </ul>
+
+          <dl class="osum">
+            <div><dt>Subtotal</dt><dd>{{ order.line_items_subtotal_price | money_without_trailing_zeros | replace: rs, '₹' | replace: 'Rs.', '₹' }}</dd></div>
+            {%- if order.total_discounts > 0 -%}<div><dt>Discount</dt><dd class="free">− {{ order.total_discounts | money_without_trailing_zeros | replace: rs, '₹' | replace: 'Rs.', '₹' }}</dd></div>{%- endif -%}
+            <div><dt>Delivery</dt><dd>{% if order.shipping_price > 0 %}{{ order.shipping_price | money_without_trailing_zeros | replace: rs, '₹' | replace: 'Rs.', '₹' }}{% else %}<span class="free">Free</span>{% endif %}</dd></div>
+            <div class="total"><dt>Total</dt><dd>{{ order.total_price | money_without_trailing_zeros | replace: rs, '₹' | replace: 'Rs.', '₹' }}</dd></div>
+          </dl>
+          <p class="opay">
+            {%- if order.financial_status == 'paid' -%}{% render 'icon', name: 'shield' %}<span><b>Paid online</b> · thank you!</span>
+            {%- elsif order.financial_status == 'pending' -%}{% render 'icon', name: 'cod' %}<span><b>Cash on Delivery</b> · pay when it arrives</span>
+            {%- else -%}{% render 'icon', name: 'card' %}<span><b>{{ order.financial_status_label }}</b></span>{%- endif -%}
+            {%- if order.shipping_address -%}<span>· {{ order.shipping_address.city }}</span>{%- endif -%}
+          </p>
+
+          <div class="oacts">
+            <a class="btn oacts__main" href="{{ order.order_status_url | default: order.customer_url }}">{% render 'icon', name: 'box' %} Track order</a>
+            <a class="btn btn--line" href="{{ order.customer_url }}">{% render 'icon', name: 'tag' %} Invoice</a>
+            <a class="btn btn--line" href="/pages/contact">{% render 'icon', name: 'whatsapp' %} Help</a>
           </div>
         </article>
       {%- else -%}
