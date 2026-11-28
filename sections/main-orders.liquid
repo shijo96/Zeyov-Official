@@ -65,6 +65,10 @@
           assign o_total = o_total | plus: 1
           if o.fulfillment_status == 'fulfilled' or o.fulfillment_status == 'partial'
             assign o_d = false
+            assign o_tags = o.tags | join: ',' | downcase
+            if o_tags contains 'delivered'
+              assign o_d = true
+            endif
             for l in o.line_items
               if l.fulfillment.shipment_status == 'delivered'
                 assign o_d = true
@@ -96,11 +100,18 @@
             assign confirmed = true
           endif
           assign delivered = false
+          assign otags = order.tags | join: ',' | downcase
+          if otags contains 'delivered'
+            assign delivered = true
+          endif
           for li in order.line_items
             if li.fulfillment.shipment_status == 'delivered'
               assign delivered = true
             endif
           endfor
+          if delivered
+            assign shipped = true
+          endif
           assign step = 1
           if confirmed
             assign step = 2
