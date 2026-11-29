@@ -1,27 +1,36 @@
 {
- "sections": {
-  "main": {
-   "type": "main-product",
-   "settings": {
-    "eta_min": 4,
-    "eta_max": 9,
-    "prebook": true,
-    "advance_product": "pre-booking-advance",
-    "emb_days": 14
-   }
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "eta_min": 4,
+        "eta_max": 9,
+        "prebook": true,
+        "advance_product": "pre-booking-advance",
+        "emb_days": 14
+      }
+    },
+    "reviews": {
+      "type": "product-reviews",
+      "settings": {},
+      "blocks": {
+        "judgeme_review_widget": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "judgeme_review_widget"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {}
+    }
   },
-  "reviews": {
-   "type": "product-reviews",
-   "settings": {}
-  },
-  "related": {
-   "type": "related-products",
-   "settings": {}
-  }
- },
- "order": [
-  "main",
-  "reviews",
-  "related"
- ]
+  "order": [
+    "main",
+    "reviews",
+    "related"
+  ]
 }
