@@ -131,6 +131,7 @@
   </script>
 {%- endif -%}
 {%- if template.name == 'index' -%}
+  {%- capture search_target -%}{{ request.origin }}/search?q={search_term_string}{%- endcapture -%}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -139,7 +140,7 @@
     "url": {{ request.origin | append: '/' | json }},
     "potentialAction": {
       "@type": "SearchAction",
-      "target": {{ request.origin | append: '/search?q={search_term_string}' | json }},
+      "target": {{ search_target | json }},
       "query-input": "required name=search_term_string"
     }
   }
