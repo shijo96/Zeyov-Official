@@ -64,6 +64,7 @@
   <script src="{{ 'theme.js' | asset_url }}" defer></script>
   <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/cart*","/checkout*","/account*","/*?*"]}}]},"eagerness":"moderate"}]}</script>
   {{ content_for_header }}
+  {% render 'seo-schema' %}
   {%- if template.name == 'index' -%}
     <script type="application/ld+json">
       {
@@ -87,6 +88,7 @@
   {% section 'header' %}
 
   <main id="MainContent" role="main" tabindex="-1">
+    {%- if template.name == 'index' -%}<h1 class="visually-hidden">ZEYOV – Premium Oversized T-Shirts Online in India</h1>{%- endif -%}
     {{ content_for_layout }}
   </main>
 
