@@ -328,7 +328,7 @@
         <div style="display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:start">
           <img src="${esc(sizedImg(img, 240))}" alt="" style="width:96px;aspect-ratio:4/5;object-fit:cover;border-radius:10px">
           <div style="display:grid;gap:4px"><span class="card__meta">${esc(p.type || '')}</span><b style="font:600 18px/1.25 var(--font-display)">${esc(p.title)}</b>
-            <div class="price"><span class="price__now">${money(price)}</span>${v && v.compare_at_price > v.price ? `<s class="price__was">${money(v.compare_at_price)}</s>` : ''}</div></div>
+            <div class="price"><span class="price__now">${money(price)}</span>${v && v.compare_at_price > v.price ? `<s class="price__was is-mrp">${money(v.compare_at_price)}</s>` : ''}</div></div>
           <button class="icon-btn" data-close-modal aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         ${opts}
@@ -384,7 +384,7 @@
       <button type="button" class="heart is-active" data-wish="${esc(p.handle)}" aria-label="Remove from wishlist" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.6 12 20 12 20z"/></svg></button>
       ${p.available ? `<div class="card__quick"><button type="button" class="btn btn--sm" data-quick-add="${esc(p.handle)}">Quick add</button></div><button type="button" class="card__plus" data-quick-add="${esc(p.handle)}" aria-label="Quick add">+</button>` : ''}</div>
       <div class="card__info">${p.type ? `<span class="card__meta">${esc(p.type)}</span>` : ''}<a class="card__title" href="${esc(p.url)}">${esc(p.title)}</a>
-      <div class="price"><span class="price__now">${money(p.price)}</span>${off ? `<s class="price__was">${money(p.compare_at_price)}</s><span class="price__off">${off}% off</span>` : ''}</div>${dots}</div></article>`;
+      <div class="price"><span class="price__now">${money(p.price)}</span>${off ? `<s class="price__was is-mrp">${money(p.compare_at_price)}</s><span class="price__off">${off}% off</span>` : ''}</div>${dots}</div></article>`;
   }
   async function renderWishlist() {
     const grid = $('[data-wishlist-grid]'); if (!grid) return;
@@ -450,7 +450,7 @@
       const pr = rootEl.querySelector('[data-main-price]');
       if (pr && shown) {
         const off = shown.compare > shown.price ? Math.round((shown.compare - shown.price) * 100 / shown.compare) : 0;
-        pr.innerHTML = `<span class="price__now">${money(price)}</span>${off ? `<s class="price__was">${money(shown.compare)}</s><span class="save-badge">-${off}%</span>` : ''}`;
+        pr.innerHTML = `<span class="price__now">${money(price)}</span>${off ? `<s class="price__was is-mrp">${money(shown.compare)}</s><span class="save-badge">-${off}%</span>` : ''}`;
       }
       $$('[data-bundles] .brow', rootEl).forEach((b) => {
         const q = Number(b.querySelector('input').value); const pct = Number(b.querySelector('input').dataset.pct);

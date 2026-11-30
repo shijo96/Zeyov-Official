@@ -13,3 +13,4 @@
 .cartoffer{display: flex;gap: 12px;align-items: center;padding: 12px 14px;border-radius: 14px;background: var(--gold-soft,#f6ecd9);border: 1px dashed color-mix(in srgb,var(--gold) 50%,transparent);font-size: 12.5px;color: var(--muted)}
 .cartoffer b{display: block;color: var(--text);font-size: 13.5px}
 .cartoffer svg{width: 22px;height: 22px;flex: none;color: var(--gold)}
+.price__was.is-mrp::before{content: "MRP ";display: inline-block;margin-right: 3px;text-decoration: none}

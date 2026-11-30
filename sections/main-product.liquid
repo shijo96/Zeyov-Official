@@ -51,7 +51,7 @@
       <div>
         <div class="info__price" data-main-price>
           <span class="price__now">{{ v.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</span>
-          {%- if v.compare_at_price > v.price -%}<s class="price__was">{{ v.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</s><span class="save-badge">-{{ v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price }}%</span>{%- endif -%}
+          {%- if v.compare_at_price > v.price -%}<s class="price__was is-mrp">{{ v.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</s><span class="save-badge">-{{ v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price }}%</span>{%- endif -%}
         </div>
         <p class="tax-note">Inclusive of all taxes · {{ settings.free_shipping_text }}</p>
       </div>
