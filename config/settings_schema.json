@@ -135,6 +135,13 @@
         "id": "bundle3_pct",
         "label": "3+ pieces – % off",
         "default": 10
+      },
+      {
+        "type": "text",
+        "id": "bundle_handles",
+        "label": "Products with the bundle offer",
+        "info": "Product handles, comma separated. Only these products show the 2/3-piece bundle offer. Each one needs a matching automatic discount in Shopify admin.",
+        "default": "motorsport-blueprint-oversized-t-shirt-black"
       }
     ]
   },

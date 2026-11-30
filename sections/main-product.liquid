@@ -75,16 +75,22 @@
           </div>
         {%- elsif o.name != 'Title' -%}
           <div class="opt">
-            <div class="opt__label"><span><b>Select {{ o.name }}</b> · <span data-opt-label="{{ forloop.index0 }}">{{ o.selected_value }}</span></span>{%- if forloop.index0 == size_index -%}<button type="button" data-open-modal="SizeChart">Size chart</button>{%- endif -%}</div>
+            <div class="opt__label"><span><b>Select {{ o.name }}</b> · <span data-opt-label="{{ forloop.index0 }}">{% if forloop.index0 == size_index and product.selected_variant == blank and o.values.size > 1 %}Choose your size{% else %}{{ o.selected_value }}{% endif %}</span></span>{%- if forloop.index0 == size_index -%}<button type="button" data-open-modal="SizeChart">Size chart</button>{%- endif -%}</div>
             <div class="sizes" role="radiogroup" aria-label="{{ o.name }}">
               {%- for val in o.values -%}
-                {%- capture vs -%}{{ val }}{%- endcapture -%}<button type="button" class="size-btn {% if vs.size > 4 %}size-btn--long{% endif %} {% if val == o.selected_value %}is-active{% endif %}" role="radio" aria-checked="{% if val == o.selected_value %}true{% else %}false{% endif %}" data-opt="{{ forloop.parentloop.index0 }}" data-value="{{ val | escape }}">{{ val }}</button>
+                {%- capture vs -%}{{ val }}{%- endcapture -%}{%- assign pre_pick = true -%}{%- if forloop.parentloop.index0 == size_index and product.selected_variant == blank and o.values.size > 1 -%}{%- assign pre_pick = false -%}{%- endif -%}<button type="button" class="size-btn {% if vs.size > 4 %}size-btn--long{% endif %} {% if pre_pick and val == o.selected_value %}is-active{% endif %}" role="radio" aria-checked="{% if val == o.selected_value %}true{% else %}false{% endif %}" data-opt="{{ forloop.parentloop.index0 }}" data-value="{{ val | escape }}">{{ val }}</button>
               {%- endfor -%}
             </div>
           </div>
         {%- endif -%}
       {%- endfor -%}
 
+      {%- assign bundle_list = settings.bundle_handles | default: '' | split: ',' -%}
+      {%- assign bundle_on = false -%}
+      {%- for h in bundle_list -%}{%- assign hs = h | strip -%}{%- if hs == product.handle -%}{%- assign bundle_on = true -%}{%- endif -%}{%- endfor -%}
+      {%- unless bundle_on -%}
+      <div class="cartoffer">{% render 'icon', name: 'percent' %}<p><b>Buy more, save more</b>Any {{ settings.tier1_qty | default: 3 }} tees · Extra {{ settings.tier1_pct | default: 3 }}% off &nbsp;|&nbsp; Any {{ settings.tier2_qty | default: 5 }} · Extra {{ settings.tier2_pct | default: 5 }}% off</p></div>
+      {%- else -%}
       <div class="bundlebox" data-bundles>
         <h3>Bundle Offer</h3>
         {%- assign p2 = settings.bundle2_pct | default: 5 -%}{%- assign p3 = settings.bundle3_pct | default: 10 -%}
@@ -99,6 +105,7 @@
           </label>
         {%- endfor -%}
       </div>
+      {%- endunless -%}
 
       <form action="{{ routes.cart_add_url }}" method="post" data-product-form>
         <input type="hidden" name="id" value="{{ v.id }}" data-variant-id>
@@ -109,6 +116,10 @@
           <button type="button" class="btn btn--dark" data-buy-now {% unless v.available %}disabled{% endunless %}>Buy it now</button>
         </div>
       </form>
+      <div class="assure">
+        <p class="assure__row"><span>{% render 'icon', name: 'cod' %}Cash on Delivery</span><span>{% render 'icon', name: 'truck' %}Free delivery</span><span>{% render 'icon', name: 'return' %}7-day exchange</span></p>
+        {%- if size_index > -1 -%}<p class="assure__size">Not sure of your size? <button type="button" data-open-modal="SizeChart">See the size chart</button></p>{%- endif -%}
+      </div>
 
       {%- if section.settings.prebook -%}
         {%- assign adv = section.settings.advance_product -%}

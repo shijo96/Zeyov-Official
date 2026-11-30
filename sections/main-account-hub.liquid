@@ -78,7 +78,7 @@
     </a>
     {%- else -%}
     <a class="ahub__promo" href="/search?q=christmas&type=product">
-      <span><b>🎄 The Christmas Collection is live</b><small>2 pcs = 5% off · 3 pcs = 10% off</small></span>
+      <span><b>🎄 The Christmas Collection is live</b><small>Any {{ settings.tier1_qty | default: 3 }} tees = extra {{ settings.tier1_pct | default: 3 }}% off · {{ settings.tier2_qty | default: 5 }}+ = extra {{ settings.tier2_pct | default: 5 }}% off · Free delivery &amp; COD</small></span>
       <span class="btn btn--gold">Explore</span>
     </a>
     {%- endif -%}

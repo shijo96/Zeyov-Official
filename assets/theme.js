@@ -97,17 +97,19 @@
 
   /* ---------- offers maths ---------- */
   // Bundle: same product qty 2 -> bundle2Pct, 3+ -> bundle3Pct. Cart: total items >= tier1Qty -> tier1Pct, >= tier2Qty -> tier2Pct.
-  function bundlePct(q) { return q >= 3 ? O.bundle3Pct : q === 2 ? O.bundle2Pct : 0; }
+  const bundleSet = new Set(String(O.bundleHandles || '').split(',').map((h) => h.trim()).filter(Boolean));
+  // handle given: only products listed in the theme setting get the bundle offer (they have a real discount in admin)
+  function bundlePct(q, handle) { if (handle !== undefined && !bundleSet.has(handle)) return 0; return q >= 3 ? O.bundle3Pct : q === 2 ? O.bundle2Pct : 0; }
   function tierPct(n) { return n >= O.tier2Qty ? O.tier2Pct : n >= O.tier1Qty ? O.tier1Pct : 0; }
   function calcOffers(items) {
     const groups = {};
     items.forEach((it) => {
-      const g = groups[it.product_id] || (groups[it.product_id] = { qty: 0, total: 0 });
+      const g = groups[it.product_id] || (groups[it.product_id] = { qty: 0, total: 0, handle: it.handle || '' });
       g.qty += it.quantity; g.total += it.original_line_price;
     });
     let subtotal = 0; let bundleSave = 0; let count = 0;
     Object.values(groups).forEach((g) => {
-      g.pct = bundlePct(g.qty);
+      g.pct = bundlePct(g.qty, g.handle);
       g.save = Math.round(g.total * g.pct / 100);
       subtotal += g.total; bundleSave += g.save; count += g.qty;
     });
@@ -321,7 +323,7 @@
       }).join('');
       const qty = Number(qaEl.dataset.qty || 1);
       const price = v ? v.price : p.price;
-      const bundles = [1, 2, 3].map((q) => { const pct = bundlePct(q); const full = price * q; return `<button type="button" class="pill ${q === qty ? 'is-active' : ''}" data-qa-qty="${q}">${q} pc · ${money(Math.round(full * (100 - pct) / 100))}${pct ? ` <small>(extra ${pct}% off)</small>` : ''}</button>`; }).join('');
+      const bundles = [1, 2, 3].map((q) => { const pct = bundlePct(q, p.handle); const full = price * q; return `<button type="button" class="pill ${q === qty ? 'is-active' : ''}" data-qa-qty="${q}">${q} pc · ${money(Math.round(full * (100 - pct) / 100))}${pct ? ` <small>(extra ${pct}% off)</small>` : ''}</button>`; }).join('');
       qaEl.innerHTML = `<div class="scrim" data-close-modal></div><div class="modal__panel" style="display:grid;gap:16px">
         <div style="display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:start">
           <img src="${esc(sizedImg(img, 240))}" alt="" style="width:96px;aspect-ratio:4/5;object-fit:cover;border-radius:10px">
@@ -408,6 +410,16 @@
     const params = new URLSearchParams(location.search);
     let current = p.variants.find((v) => String(v.id) === params.get('variant')) || p.variants.find((v) => v.available) || p.variants[0];
     const sel = current.options.slice();
+    // No size is pre-selected: the shopper picks one (unless the link names a variant)
+    const sizeIdx = Number(rootEl.dataset.sizeIndex);
+    const sizeCount = sizeIdx > -1 ? new Set(p.variants.map((v) => v.options[sizeIdx])).size : 0;
+    if (sizeCount > 1 && !params.get('variant')) sel[sizeIdx] = null;
+    const needSize = () => sizeIdx > -1 && sel[sizeIdx] == null;
+    const askSize = () => {
+      toast('Please select your size');
+      const box = rootEl.querySelector('.sizes');
+      if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.classList.remove('needs-pick'); void box.offsetWidth; box.classList.add('needs-pick'); }
+    };
 
     function slideTo(i, smooth = true) { if (track) track.scrollTo({ left: track.clientWidth * i, behavior: smooth ? 'smooth' : 'auto' }); }
     if (track) {
@@ -430,24 +442,26 @@
         const active = sel[i] === val;
         b.classList.toggle('is-active', active); b.setAttribute('aria-checked', active);
         const test = sel.slice(); test[i] = val;
-        b.classList.toggle('is-out', !p.variants.some((x) => x.available && x.options.every((o, j) => o === test[j])));
+        b.classList.toggle('is-out', !p.variants.some((x) => x.available && x.options.every((o, j) => test[j] == null || o === test[j])));
       });
-      $$('[data-opt-label]', rootEl).forEach((l) => { l.textContent = sel[Number(l.dataset.optLabel)]; });
-      const price = current ? current.price : 0;
+      $$('[data-opt-label]', rootEl).forEach((l) => { const v = sel[Number(l.dataset.optLabel)]; l.textContent = v == null ? 'Choose your size' : v; l.classList.toggle('is-empty', v == null); });
+      const shown = current || p.variants.find((x) => x.available && x.options.every((o, i) => sel[i] == null || o === sel[i])) || p.variants[0];
+      const price = shown ? shown.price : 0;
       const pr = rootEl.querySelector('[data-main-price]');
-      if (pr && current) {
-        const off = current.compare > current.price ? Math.round((current.compare - current.price) * 100 / current.compare) : 0;
-        pr.innerHTML = `<span class="price__now">${money(price)}</span>${off ? `<s class="price__was">${money(current.compare)}</s><span class="save-badge">-${off}%</span>` : ''}`;
+      if (pr && shown) {
+        const off = shown.compare > shown.price ? Math.round((shown.compare - shown.price) * 100 / shown.compare) : 0;
+        pr.innerHTML = `<span class="price__now">${money(price)}</span>${off ? `<s class="price__was">${money(shown.compare)}</s><span class="save-badge">-${off}%</span>` : ''}`;
       }
       $$('[data-bundles] .brow', rootEl).forEach((b) => {
         const q = Number(b.querySelector('input').value); const pct = Number(b.querySelector('input').dataset.pct);
         const one = b.querySelector('[data-bundle-one]'); if (one) one.textContent = money(price);
         if (pct) b.querySelector('[data-bundle-price]').textContent = money(Math.round(price * q * (100 - pct) / 100));
       });
-      const ok = current && current.available;
+      const pick = needSize();
+      const ok = pick || (current && current.available);
       const pre = !!(current && current.available && current.pre);
       const addLabel = pre ? 'Pre-book now' : 'Add to Cart';
-      if (atc) { atc.disabled = !ok; const t = atc.querySelector('[data-atc-text]') || atc; t.textContent = !current ? 'Unavailable' : ok ? addLabel : 'Out of stock'; }
+      if (atc) { atc.disabled = !ok; const t = atc.querySelector('[data-atc-text]') || atc; t.textContent = pick ? addLabel : !current ? 'Unavailable' : ok ? addLabel : 'Out of stock'; }
       if (buyNow) { buyNow.disabled = !ok; buyNow.textContent = pre ? 'Pre-book & pay now' : 'Buy it now'; }
       const sb = rootEl.querySelector('[data-sticky-btn]'); if (sb) { sb.disabled = !ok; sb.textContent = ok ? addLabel : 'Out of stock'; }
       const pb = rootEl.querySelector('[data-prebook]');
@@ -484,12 +498,14 @@
     $$('input[name="bundle-qty"]', rootEl).forEach((r) => r.addEventListener('change', () => { qtyInput.value = r.value; }));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (needSize()) return askSize();
       if (!current) return toast('Pick a size and colour');
       const ok = await addToCart(current.id, qtyInput.value, atc, current.pre ? { 'Pre-booking': 'Yes – ships when back in stock' } : null);
       if (ok) { openPanel($('#CartDrawer')); }
     });
     // Buy now checks out only this product (cart permalink), the rest of the cart stays untouched
     buyNow && buyNow.addEventListener('click', () => {
+      if (needSize()) return askSize();
       if (!current) return toast('Pick a size and colour');
       buyNowCheckout(current.id, qtyInput.value, buyNow, current.pre ? `Pre-booking: ${p.title} (${sel.filter((s2) => s2 !== 'Default Title').join(' / ')})` : '');
     });

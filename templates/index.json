@@ -533,11 +533,16 @@
         "heading": "First look at every drop",
         "text": "New colours, restocks and members-only offers. No spam."
       }
+    },
+    "trust_strip": {
+      "type": "trust-badges",
+      "settings": {}
     }
   },
   "order": [
     "rack",
     "hero_rack_christmas_8ijjd4",
+    "trust_strip",
     "xmas",
     "hero",
     "arrivals",
