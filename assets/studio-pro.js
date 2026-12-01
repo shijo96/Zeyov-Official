@@ -591,7 +591,11 @@
         props[`${S} elements`] = sum.items;
         const pf = await printCanvas(side); files[`${S} print file (${pf.ppi} DPI PNG)`] = new File([await toBlob(pf.c)], `${id}-${side}-print.png`, { type: 'image/png' });
         files[`${S} mockup`] = new File([await toBlob(await mockupCanvas(side), 'image/jpeg', 0.9)], `${id}-${side}-mockup.jpg`, { type: 'image/jpeg' });
-        sideLayers(side).filter((l) => l.type === 'image' && st.files[l.src]).forEach((l, i) => { files[`${S} original artwork ${i + 1}`] = st.files[l.src]; });
+        for (const [i, l] of sideLayers(side).filter((x) => x.type === 'image').entries()) {
+          let f = st.files[l.src];
+          if (!f && st.assets[l.src]) { const b = await (await fetch(st.assets[l.src])).blob(); f = new File([b], l.name || `artwork-${i + 1}.png`, { type: b.type || 'image/png' }); }
+          if (f) files[`${S} original artwork ${i + 1}`] = f;
+        }
       }
       files['Design sheet (front + back)'] = new File([await toBlob(await sheetCanvas(id), 'image/jpeg', 0.9)], `${id}-design-sheet.jpg`, { type: 'image/jpeg' });
       // 1) first size line uploads every file
@@ -656,7 +660,7 @@
     const src = mockSrc();
     if (!has) { el.hidden = true; return; }
     const s = await shadeFor(src);
-    if (!s || src !== mockSrc()) { el.hidden = true; return; }
+    if (!s || src !== mockSrc() || s.o < 0.8) { el.hidden = true; return; }
     const a = area();
     el.src = src; el.style.transform = fitCSS(base().handle, st.color);
     el.style.setProperty('--sb', s.b); el.style.setProperty('--so', s.o);
@@ -669,10 +673,13 @@
     try {
       const im = await loadImg(src); const f = photoFit(base().handle, st.color);
       const sc = Math.max(800 / im.naturalWidth, 1000 / im.naturalHeight) * f.z; const w = im.naturalWidth * sc; const h = im.naturalHeight * sc;
-      g.save(); g.beginPath(); g.rect(a.x, a.y, a.w, a.h); g.clip();
-      g.filter = `grayscale(1) brightness(${s.b}) contrast(1.3)`; g.globalCompositeOperation = 'multiply'; g.globalAlpha = s.o;
-      g.drawImage(im, (800 - w) / 2 + f.x * 8, (1000 - h) / 2 + f.y * 10, w, h);
-      g.restore();
+      const S = document.createElement('canvas'); S.width = 800; S.height = 1000; const sg = S.getContext('2d');
+      sg.filter = `grayscale(1) brightness(${s.b}) contrast(1.3)`;
+      sg.drawImage(im, (800 - w) / 2 + f.x * 8, (1000 - h) / 2 + f.y * 10, w, h); sg.filter = 'none';
+      const M = document.createElement('canvas'); M.width = 800; M.height = 1000; const mg = M.getContext('2d');
+      mg.beginPath(); mg.rect(a.x, a.y, a.w, a.h); mg.clip(); await drawLayers(mg, side, PX_PER_IN, a.x, a.y);
+      sg.globalCompositeOperation = 'destination-in'; sg.drawImage(M, 0, 0);
+      g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = Math.max(s.o, 0.75); g.drawImage(S, 0, 0); g.restore();
     } catch (e) { /* shading is optional */ }
   }
 
