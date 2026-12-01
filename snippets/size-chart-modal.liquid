@@ -1,26 +1,91 @@
-  <div class="modal" id="SizeChart" hidden role="dialog" aria-modal="true" aria-labelledby="SizeChartTitle">
-    <div class="scrim" data-close-modal></div>
-    <div class="modal__panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 id="SizeChartTitle" style="font-size:24px">Size chart (inches)</h2><button class="icon-btn" data-close-modal aria-label="Close">{% render 'icon', name: 'close' %}</button></div>
-      {%- if settings.size_chart_page != blank -%}<div class="rte">{{ settings.size_chart_page.content }}</div>{%- else -%}
-      <div class="table-wrap"><table class="size-table">
-        <thead><tr><th>Size</th><th>Oversized chest</th><th>Oversized length</th><th>Regular chest</th><th>Regular length</th></tr></thead>
-        <tbody>
-          {%- if settings.size_chart_rows != blank -%}
-            {%- assign chart_rows = settings.size_chart_rows | newline_to_br | split: '<br />' -%}
-          {%- else -%}
-            {%- assign chart_rows = 'XS,40,27,36,26|S,42,28,38,27|M,44,29,40,28|L,46,30,42,29|XL,48,31,44,30|XXL,50,32,46,31' | split: '|' -%}
-          {%- endif -%}
-          {%- for row in chart_rows -%}
-            {%- assign r = row | strip -%}
-            {%- if r != blank -%}
-            {%- assign cells = r | split: ',' -%}
-            <tr>{%- for c in cells limit: 5 -%}<td>{{ c | strip }}</td>{%- endfor -%}</tr>
-            {%- endif -%}
-          {%- endfor -%}
-        </tbody>
-      </table></div>
-      <p class="muted" style="font-size:13px;margin-top:12px">Measured flat, garment measurements ±0.5". Between sizes? Size up for oversized drape.</p>
-      {%- endif -%}
+{%- comment -%}
+  Size chart with Oversized / Regular tabs. Rows come from Theme settings → Size chart:
+  one size per line → Size, Chest, Length, Shoulder, Sleeve (inches).
+{%- endcomment -%}
+{%- assign sc_default_fit = 'oversized' -%}
+{%- if product -%}
+  {%- assign sc_t = product.title | append: ' ' | append: product.handle | downcase -%}
+  {%- if sc_t contains 'regular fit' or sc_t contains 'regular-fit' -%}{%- assign sc_default_fit = 'regular' -%}{%- endif -%}
+{%- endif -%}
+{%- if settings.size_chart_oversized != blank -%}
+  {%- assign sc_os = settings.size_chart_oversized | newline_to_br | split: '<br />' -%}
+{%- else -%}
+  {%- assign sc_os = 'XS,40,25.5,19,8.5|S,42,26.5,20,9|M,44,27.5,21,9.5|L,46,28.5,22,10|XL,48,29,23,10.5|XXL,50,30.5,24,11' | split: '|' -%}
+{%- endif -%}
+{%- if settings.size_chart_regular != blank -%}
+  {%- assign sc_rf = settings.size_chart_regular | newline_to_br | split: '<br />' -%}
+{%- else -%}
+  {%- assign sc_rf = 'XS,36,25,15,6.25|S,38,26,16,6.5|M,40,27,17,6.75|L,42,28,18,7|XL,44,29,19,7.25|XXL,46,29.5,20,7.25' | split: '|' -%}
+{%- endif -%}
+<div class="modal" id="SizeChart" hidden role="dialog" aria-modal="true" aria-labelledby="SizeChartTitle">
+  <div class="scrim" data-close-modal></div>
+  <div class="modal__panel sc">
+    <div class="sc__head">
+      <h2 id="SizeChartTitle">Size chart</h2>
+      <button class="icon-btn" data-close-modal aria-label="Close">{% render 'icon', name: 'close' %}</button>
     </div>
+    {%- if settings.size_chart_page != blank -%}
+      <div class="rte">{{ settings.size_chart_page.content }}</div>
+    {%- else -%}
+    <div class="sc__grid">
+      <div>
+        <div class="sc__tabs" role="tablist">
+          <button type="button" role="tab" class="sc__tab" data-sc-tab="oversized" aria-selected="{% if sc_default_fit == 'oversized' %}true{% else %}false{% endif %}">Oversized Fit</button>
+          <button type="button" role="tab" class="sc__tab" data-sc-tab="regular" aria-selected="{% if sc_default_fit == 'regular' %}true{% else %}false{% endif %}">Regular Fit</button>
+        </div>
+        {%- for fit in (1..2) -%}
+          {%- if forloop.first -%}{%- assign key = 'oversized' -%}{%- assign rows = sc_os -%}{%- assign tag = 'Relaxed fit. Everyday comfort.' -%}{%- else -%}{%- assign key = 'regular' -%}{%- assign rows = sc_rf -%}{%- assign tag = 'Classic fit. Timeless style.' -%}{%- endif -%}
+          <div class="sc__pane" data-sc-pane="{{ key }}" role="tabpanel"{% unless sc_default_fit == key %} hidden{% endunless %}>
+            <p class="sc__tag">{{ tag }}</p>
+            <div class="table-wrap"><table class="sc__table">
+              <thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead>
+              <tbody>
+                {%- for row in rows -%}
+                  {%- assign r = row | strip -%}
+                  {%- if r != blank -%}
+                  {%- assign cells = r | split: ',' -%}
+                  <tr>{%- for c in cells limit: 5 -%}{%- if forloop.first -%}<th scope="row">{{ c | strip }}</th>{%- else -%}<td>{{ c | strip }}</td>{%- endif -%}{%- endfor -%}</tr>
+                  {%- endif -%}
+                {%- endfor -%}
+              </tbody>
+            </table></div>
+          </div>
+        {%- endfor -%}
+        <p class="sc__note">All measurements in inches. May vary slightly (±0.5") due to fabric and production.</p>
+      </div>
+      <figure class="sc__fig">
+        <svg viewBox="0 0 320 300" role="img" aria-label="How to measure: chest, length, shoulder and sleeve">
+          <defs><marker id="scA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+          <path class="sc__tee" d="M118 30 Q160 52 202 30 L262 52 L300 118 L258 140 L246 118 L246 278 L74 278 L74 118 L62 140 L20 118 L58 52 Z"/>
+          <path class="sc__tee-neck" d="M118 30 Q160 64 202 30"/>
+          <g class="sc__m">
+            <line x1="82" y1="136" x2="238" y2="136" marker-start="url(#scA)" marker-end="url(#scA)"/>
+            <text x="160" y="128">CHEST</text>
+            <line x1="214" y1="40" x2="214" y2="270" marker-start="url(#scA)" marker-end="url(#scA)"/>
+            <text x="226" y="210" transform="rotate(-90 226 210)">LENGTH</text>
+            <line x1="62" y1="44" x2="258" y2="44" marker-start="url(#scA)" marker-end="url(#scA)" class="sc__thin"/>
+            <text x="160" y="22">SHOULDER</text>
+            <line x1="52" y1="60" x2="24" y2="112" marker-start="url(#scA)" marker-end="url(#scA)"/>
+            <text x="22" y="76" transform="rotate(-62 22 76)">SLEEVE</text>
+          </g>
+        </svg>
+        <figcaption>
+          <b>Chest:</b> across, 1" below the armhole. <b>Length:</b> highest point of the shoulder to the hem. <b>Shoulder:</b> seam to seam. <b>Sleeve:</b> shoulder seam to sleeve end.
+          <br><span>Tip: lay your best-fitting tee flat and compare. Between sizes? Size up for a looser fit.</span>
+        </figcaption>
+      </figure>
+    </div>
+    {%- endif -%}
   </div>
+</div>
+<script>
+  (function () {
+    var m = document.getElementById('SizeChart'); if (!m || m.dataset.scInit) return; m.dataset.scInit = '1';
+    m.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-sc-tab]'); if (!t) return;
+      var k = t.dataset.scTab;
+      m.querySelectorAll('[data-sc-tab]').forEach(function (b) { b.setAttribute('aria-selected', b === t ? 'true' : 'false'); });
+      m.querySelectorAll('[data-sc-pane]').forEach(function (p) { p.hidden = p.dataset.scPane !== k; });
+    });
+  })();
+</script>

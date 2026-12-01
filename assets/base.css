@@ -14,3 +14,29 @@
 .cartoffer b{display: block;color: var(--text);font-size: 13.5px}
 .cartoffer svg{width: 22px;height: 22px;flex: none;color: var(--gold)}
 .price__was.is-mrp::before{content: "MRP ";display: inline-block;margin-right: 3px;text-decoration: none}
+
+.modal__panel.sc{width: min(1040px,100%)}
+.sc__head{display: flex;justify-content: space-between;align-items: center;margin-bottom: 16px}
+.sc__head h2{font-size: 24px}
+.sc__grid{display: grid;gap: 22px}
+@media (min-width: 860px){.sc__grid{grid-template-columns: 1.35fr 1fr;align-items: start}}
+.sc__tabs{display: inline-flex;gap: 4px;padding: 5px;border-radius: 999px;background: color-mix(in srgb,var(--text) 7%,transparent)}
+.sc__tab{padding: 10px 20px;border-radius: 999px;font-weight: 600;font-size: 14px;color: var(--text)}
+.sc__tab[aria-selected="true"]{background: var(--ink);color: #fff}
+.sc__tag{margin: 16px 0 12px;font-size: 12px;letter-spacing: .2em;text-transform: uppercase;color: var(--muted);font-weight: 600}
+.sc__table{width: 100%;border-collapse: separate;border-spacing: 0;font-variant-numeric: tabular-nums;background: var(--white);border-radius: 14px;overflow: hidden;font-size: 15px}
+.sc__table thead th{background: var(--ink);color: #fff;font-size: 11.5px;letter-spacing: .16em;text-transform: uppercase;font-weight: 600;padding: 14px 8px}
+.sc__table td,.sc__table tbody th{padding: 13px 8px;text-align: center;border-bottom: 1px solid var(--line);color: #111}
+.sc__table tbody th{font-weight: 700}
+.sc__table tbody tr:last-child>*{border-bottom: 0}
+.sc__note{margin-top: 12px;font-size: 13px;color: var(--muted)}
+.sc__fig{margin: 0;padding: 16px;border-radius: 18px;background: var(--white);color: #111}
+.sc__fig svg{display: block;width: 100%;height: auto;max-height: 320px;background: #eeeeec;border-radius: 12px;padding: 14px 10px 6px;color: #111}
+.sc__tee{fill: #fff;stroke: #cfcfcb;stroke-width: 1.5;stroke-linejoin: round}
+.sc__tee-neck{fill: none;stroke: #cfcfcb;stroke-width: 1.5}
+.sc__m line{stroke: currentColor;stroke-width: 1.6;stroke-dasharray: 5 4}
+.sc__m .sc__thin{stroke-width: 1.2}
+.sc__m text{font: 700 12px/1 var(--font-body);letter-spacing: .08em;text-anchor: middle;fill: currentColor}
+.sc__fig figcaption{margin-top: 12px;font-size: 12.5px;line-height: 1.55;color: #444}
+.sc__fig figcaption span{color: #777}
+@media (max-width: 520px){.sc__table{font-size: 13.5px}.sc__table thead th{letter-spacing: .08em;font-size: 10.5px;padding: 12px 4px}.sc__table td,.sc__table tbody th{padding: 11px 4px}.sc__tab{padding: 9px 14px}}
