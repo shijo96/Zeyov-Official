@@ -715,11 +715,32 @@
     render3D.t = setTimeout(async () => {
       try {
         const [f, b] = await Promise.all([mockupCanvas('front', true), mockupCanvas('back', true)]);
-        $('[data-3d-front]').src = f.toDataURL('image/jpeg', 0.9);
-        $('[data-3d-back]').src = b.toDataURL('image/jpeg', 0.9);
+        $('[data-3d-front]').src = keyOut(f).toDataURL('image/png');
+        $('[data-3d-back]').src = keyOut(b).toDataURL('image/png');
       } catch (e) { toast('Could not render the 3D view.'); }
       load.hidden = true;
     }, 60);
+  }
+  // remove the plain photo background (flood fill from the edges) so only the tee turns in 3D
+  function keyOut(c) {
+    try {
+      const W = c.width; const H = c.height; const g = c.getContext('2d'); const img = g.getImageData(0, 0, W, H); const d = img.data;
+      const bgL = (i) => { const r = d[i]; const gg = d[i + 1]; const bb = d[i + 2]; return Math.min(r, gg, bb) > 232 && Math.max(r, gg, bb) - Math.min(r, gg, bb) < 14; };
+      const seen = new Uint8Array(W * H); const stack = [];
+      for (let x = 0; x < W; x++) { stack.push(x, (H - 1) * W + x); }
+      for (let y = 0; y < H; y++) { stack.push(y * W, y * W + W - 1); }
+      while (stack.length) {
+        const p = stack.pop(); if (seen[p]) continue; seen[p] = 1;
+        if (!bgL(p * 4)) continue;
+        d[p * 4 + 3] = 0;
+        const x = p % W; const y = (p / W) | 0;
+        if (x > 0) stack.push(p - 1); if (x < W - 1) stack.push(p + 1); if (y > 0) stack.push(p - W); if (y < H - 1) stack.push(p + W);
+      }
+      // soften the cut edge
+      for (let p = 0; p < W * H; p++) { if (d[p * 4 + 3] === 0) continue; const x = p % W; const y = (p / W) | 0; let n = 0; if (x > 0 && d[(p - 1) * 4 + 3] === 0) n++; if (x < W - 1 && d[(p + 1) * 4 + 3] === 0) n++; if (y > 0 && d[(p - W) * 4 + 3] === 0) n++; if (y < H - 1 && d[(p + W) * 4 + 3] === 0) n++; if (n) d[p * 4 + 3] = 255 - n * 50; }
+      g.putImageData(img, 0, 0);
+    } catch (e) { /* keep original */ }
+    return c;
   }
   function setRot() {
     const card = $('[data-3d-card]'); if (!card) return;

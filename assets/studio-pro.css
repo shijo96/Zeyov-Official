@@ -50,10 +50,10 @@
 .sp-3d__scene{width: 82%;aspect-ratio: 4/5;perspective: 1400px;cursor: grab;touch-action: none}
 .sp-3d__scene:active{cursor: grabbing}
 .sp-3d__card{position: relative;width: 100%;height: 100%;transform-style: preserve-3d;will-change: transform}
-.sp-3d__face{position: absolute;inset: 0;backface-visibility: hidden;-webkit-backface-visibility: hidden;border-radius: 18px;overflow: hidden;box-shadow: 0 40px 50px -30px rgba(0,0,0,.45)}
-.sp-3d__face img{width: 100%;height: 100%;object-fit: cover;display: block;pointer-events: none}
+.sp-3d__face{position: absolute;inset: 0;backface-visibility: hidden;-webkit-backface-visibility: hidden}
+.sp-3d__face img{width: 100%;height: 100%;object-fit: contain;display: block;pointer-events: none;filter: drop-shadow(0 22px 22px rgba(40,28,12,.28))}
 .sp-3d__face--b{transform: rotateY(180deg)}
-.sp-3d__sheen{position: absolute;inset: 0;border-radius: 18px;pointer-events: none;background: linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);background-size: 250% 100%;mix-blend-mode: soft-light;transform: translateZ(1px)}
+.sp-3d__sheen{display: none;position: absolute;inset: 0;border-radius: 18px;pointer-events: none;background: linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);background-size: 250% 100%;mix-blend-mode: soft-light;transform: translateZ(1px)}
 .sp-3d::after{content: "";position: absolute;left: 18%;right: 18%;bottom: 5%;height: 26px;border-radius: 50%;background: radial-gradient(closest-side,rgba(0,0,0,.28),transparent);z-index: 0}
 .sp-3d__hint{position: absolute;bottom: 12px;left: 0;right: 0;text-align: center;font-size: 12.5px;color: #5b5246;z-index: 2}
 .sp-3d__hint button{font-weight: 700;text-decoration: underline;color: #15120E}
