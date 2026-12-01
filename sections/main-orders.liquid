@@ -165,7 +165,8 @@
                       {%- if mk_front != blank -%}<a href="{{ mk_front }}" target="_blank" rel="noopener"><img src="{{ mk_front }}" alt="Front" loading="lazy"><span>Front</span></a>{%- endif -%}
                       {%- if mk_back != blank -%}<a href="{{ mk_back }}" target="_blank" rel="noopener"><img src="{{ mk_back }}" alt="Back" loading="lazy"><span>Back</span></a>{%- endif -%}
                     </div>
-                    {%- for k in 'Colour,Sizes in this design,Front print,Back print,Price per piece,Delivery' | split: ',' -%}
+                    {%- assign dkeys = 'Colour,Sizes in this design,Front print,Back print,Price per piece,Delivery' | split: ',' -%}
+                    {%- for k in dkeys -%}
                       {%- if li.properties[k] != blank -%}<small><b>{{ k }}:</b> {{ li.properties[k] }}</small>{%- endif -%}
                     {%- endfor -%}
                     {%- if li.properties['Design sheet (front + back)'] != blank -%}<a class="odesign__dl" href="{{ li.properties['Design sheet (front + back)'] }}" target="_blank" rel="noopener" download>Download design sheet</a>{%- endif -%}
