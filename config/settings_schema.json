@@ -172,6 +172,13 @@
         "label": "Size chart page (optional)"
       },
       {
+        "type": "textarea",
+        "id": "size_chart_rows",
+        "label": "Size chart rows (inches)",
+        "info": "One size per line: Size, Oversized chest, Oversized length, Regular chest, Regular length. Example: XS,40,27,36,26",
+        "default": "XS,40,27,36,26\nS,42,28,38,27\nM,44,29,40,28\nL,46,30,42,29\nXL,48,31,44,30\nXXL,50,32,46,31"
+      },
+      {
         "type": "text",
         "id": "free_shipping_text",
         "label": "Shipping note",
