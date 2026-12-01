@@ -1,7 +1,7 @@
 <section class="wrap" style="padding-block:16px 4px">
   <div class="qtiles">
     <a class="qtile" href="{{ section.settings.shop_link | default: routes.collections_url }}">{% render 'icon', name: 'bag' %}<span>Shop<br>Collection</span></a>
-    <a class="qtile qtile--gold" href="{{ section.settings.studio_link | default: '/pages/studio' }}">{% render 'icon', name: 'tee' %}<span>Zeyov<br>Studio</span><small>Design Your Own</small></a>
+    <a class="qtile qtile--gold" href="{{ section.settings.studio_link | default: '/pages/design-studio' }}">{% render 'icon', name: 'tee' %}<span>Zeyov<br>Studio</span><small>Design Your Own</small></a>
   </div>
   <div class="perks3">
     <div>{% render 'icon', name: 'truck' %}Free Delivery<small>{% if settings.cod_fee > 0 %}(Online Payment){% else %}(All orders){% endif %}</small></div>

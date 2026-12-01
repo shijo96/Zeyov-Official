@@ -13,7 +13,7 @@
         <div style="border-radius:22px;overflow:hidden;aspect-ratio:16/10;background:#e9dcc4">
           {%- if section.settings.image != blank -%}{{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', style: 'width:100%;height:100%;object-fit:cover' }}{%- else -%}<img src="{{ 'z-studio-label.webp' | asset_url }}" alt="Zeyov label" loading="lazy" style="width:100%;height:100%;object-fit:cover">{%- endif -%}
         </div>
-        <a class="btn btn--block" href="/pages/studio">Start designing {% render 'icon', name: 'arrow' %}</a>
+        <a class="btn btn--block" href="/pages/design-studio">Start designing {% render 'icon', name: 'arrow' %}</a>
       </div>
     </div>
   </div>
