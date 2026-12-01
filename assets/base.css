@@ -40,3 +40,12 @@
 .sc__fig figcaption{margin-top: 12px;font-size: 12.5px;line-height: 1.55;color: #444}
 .sc__fig figcaption span{color: #777}
 @media (max-width: 520px){.sc__table{font-size: 13.5px}.sc__table thead th{letter-spacing: .08em;font-size: 10.5px;padding: 12px 4px}.sc__table td,.sc__table tbody th{padding: 11px 4px}.sc__tab{padding: 9px 14px}}
+
+.odesign{margin-top: 8px;padding: 10px;border-radius: 14px;background: color-mix(in srgb,var(--gold) 10%,transparent);display: grid;gap: 4px}
+.odesign__h{font-size: 12.5px;font-weight: 700;letter-spacing: .02em}
+.odesign__imgs{display: flex;gap: 8px;margin: 4px 0}
+.odesign__imgs a{position: relative;width: 92px;border-radius: 10px;overflow: hidden;background: #F1E8DB}
+.odesign__imgs img{width: 100%;aspect-ratio: 4/5;object-fit: cover;display: block}
+.odesign__imgs span{position: absolute;left: 6px;bottom: 6px;font-size: 10.5px;font-weight: 700;background: rgba(21,18,14,.8);color: #fff;padding: 2px 7px;border-radius: 999px}
+.odesign small{font-size: 12px;line-height: 1.45}
+.odesign__dl{font-size: 12.5px;font-weight: 700;text-decoration: underline;color: var(--gold);margin-top: 4px}

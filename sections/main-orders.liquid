@@ -151,11 +151,28 @@
           <ul class="olist">
           {%- for li in order.line_items -%}
             <li>
-              {%- if li.image -%}{{ li.image | image_url: width: 180 | image_tag: alt: li.title, loading: 'lazy' }}{%- else -%}<img src="{{ 'oversized-tee-250-gsm-french-terry-black.webp' | asset_url }}" alt="">{%- endif -%}
+              {%- assign mk_front = li.properties['Front mockup'] -%}{%- assign mk_back = li.properties['Back mockup'] -%}
+              {%- if mk_front != blank -%}<img src="{{ mk_front }}" alt="Your design, front" loading="lazy">
+              {%- elsif mk_back != blank -%}<img src="{{ mk_back }}" alt="Your design, back" loading="lazy">
+              {%- elsif li.image -%}{{ li.image | image_url: width: 180 | image_tag: alt: li.title, loading: 'lazy' }}{%- else -%}<img src="{{ 'oversized-tee-250-gsm-french-terry-black.webp' | asset_url }}" alt="">{%- endif -%}
               <div class="olist__t">
                 <b>{{ li.product.title | default: li.title }}</b>
                 <small>{% unless li.variant.title == 'Default Title' %}Size {{ li.variant.title }} · {% endunless %}Qty {{ li.quantity }}</small>
+                {%- if li.properties['Design ID'] != blank -%}
+                  <div class="odesign">
+                    <p class="odesign__h">Your design · {{ li.properties['Design ID'] }}</p>
+                    <div class="odesign__imgs">
+                      {%- if mk_front != blank -%}<a href="{{ mk_front }}" target="_blank" rel="noopener"><img src="{{ mk_front }}" alt="Front" loading="lazy"><span>Front</span></a>{%- endif -%}
+                      {%- if mk_back != blank -%}<a href="{{ mk_back }}" target="_blank" rel="noopener"><img src="{{ mk_back }}" alt="Back" loading="lazy"><span>Back</span></a>{%- endif -%}
+                    </div>
+                    {%- for k in 'Colour,Sizes in this design,Front print,Back print,Price per piece,Delivery' | split: ',' -%}
+                      {%- if li.properties[k] != blank -%}<small><b>{{ k }}:</b> {{ li.properties[k] }}</small>{%- endif -%}
+                    {%- endfor -%}
+                    {%- if li.properties['Design sheet (front + back)'] != blank -%}<a class="odesign__dl" href="{{ li.properties['Design sheet (front + back)'] }}" target="_blank" rel="noopener" download>Download design sheet</a>{%- endif -%}
+                  </div>
+                {%- else -%}
                 {%- for p in li.properties -%}{%- unless p.first contains '_' or p.last == blank -%}<small>{{ p.first }}: {% if p.last contains '/uploads/' %}Uploaded{% else %}{{ p.last }}{% endif %}</small>{%- endunless -%}{%- endfor -%}
+                {%- endif -%}
               </div>
               <span class="olist__p">{{ li.final_line_price | money_without_trailing_zeros | replace: rs, '₹' | replace: 'Rs.', '₹' }}</span>
               {%- if li.fulfillment.tracking_url != blank or shipped -%}
