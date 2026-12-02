@@ -36,35 +36,36 @@
   const ppi = () => PPI_FIT[(CFG.bases.find((b) => b.key === st.base) || {}).fit] || 23;
   // print area sized like the reference: ~88% of the torso width, from below the collar to near the hem
   const AREA = {
-    // print zone = A2 width; front from ~18% down the tee to ~93%, back starts higher (~12%)
-    oversized: { front: { x: 180, y: 241, w: 440, h: 620 }, back: { x: 180, y: 188, w: 440, h: 672 } },
-    regular: { front: { x: 180, y: 241, w: 440, h: 632 }, back: { x: 180, y: 188, w: 440, h: 678 } }
+    // print zone: up to ~17.5 x 25 in (front) and ~17.5 x 25.5 in (back); above A2 is priced on confirmation
+    oversized: { front: { x: 166, y: 236, w: 468, h: 668 }, back: { x: 166, y: 188, w: 468, h: 681 } },
+    regular: { front: { x: 166, y: 236, w: 468, h: 668 }, back: { x: 166, y: 188, w: 468, h: 681 } }
   };
   // print-size presets per side; box = largest W x H (in) the design is fitted into (either orientation)
   const PRESETS_SIDE = {
     front: [
       ['Left chest', { box: [3, 3], dx: 4.2, top: 1.6 }], ['Centre chest', { box: [8.2, 8.2], top: 1.5 }],
       ['A6', { box: [4.1, 5.8], top: 1.5 }], ['A5', { box: [5.8, 8.2], top: 1.5 }], ['A4', { box: [8.2, 11.6], top: 1.5 }],
-      ['Full front · A3', { box: [11.6, 16.4], top: 1.0 }], ['Max · A2', { box: [16.4, 23.3], top: 0.3 }]
+      ['Full front · A3', { box: [11.6, 16.4], top: 1.0 }], ['Max · A2', { box: [16.4, 23.3], top: 0.3 }], ['Larger than A2', { box: [99, 99], top: 0 }]
     ],
     back: [
       ['Below collar', { box: [2.5, 2.5], top: 0.5 }], ['Upper back', { box: [11.6, 8.2], top: 1.2 }],
       ['A6', { box: [4.1, 5.8], top: 1.2 }], ['A5', { box: [5.8, 8.2], top: 1.2 }], ['A4', { box: [8.2, 11.6], top: 1.2 }],
-      ['Full back · A3', { box: [11.6, 16.4], top: 1.0 }], ['Max · A2', { box: [16.4, 23.3], top: 0.3 }]
+      ['Full back · A3', { box: [11.6, 16.4], top: 1.0 }], ['Max · A2', { box: [16.4, 23.3], top: 0.3 }], ['Larger than A2', { box: [99, 99], top: 0 }]
     ]
   };
   const presetsFor = (side) => PRESETS_SIDE[side] || PRESETS_SIDE.front;
   const PRESETS = PRESETS_SIDE.front.concat(PRESETS_SIDE.back.filter((x) => !PRESETS_SIDE.front.find((y) => y[0] === x[0])));
-  const A2_MAX = [16.5, 23.4]; // largest print we produce today; bigger sizes are shown as "coming soon"
+  const A2_MAX = [99, 99]; // no fixed cap: the print area is the limit; prints above A2 are priced on confirmation
   const PAPER = [['Logo', 3.2, 3.2], ['A6', 4.15, 5.85], ['A5', 5.85, 8.3], ['A4', 8.3, 11.7], ['A3', 11.7, 16.5], ['A2', 16.5, 23.4]];
   const paperOf = (w, h) => {
     const lo = Math.min(w, h); const hi = Math.max(w, h);
     if (hi <= 4.5 + 0.01 && w * h <= 10.5) return PAPER[0];
-    return PAPER.find(([, a, c]) => lo <= a + 0.01 && hi <= c + 0.01) || PAPER[PAPER.length - 1];
+    return PAPER.find(([, a, c]) => lo <= a + 0.01 && hi <= c + 0.01) || ['XL', 99, 99];
   };
   const presetPrice = (n) => {
     const p = (PRESETS.find((x) => x[0] === n) || [])[1]; if (!p) return '';
     const t = paperOf(p.box[0], p.box[1]);
+    if (t[0] === 'XL') return 'on request';
     return (CFG.print_prices || {})[t[0] + ' DTF'];
   };
 
@@ -339,7 +340,7 @@
       <div class="zs-range"><span>Curve</span><small>${l.curve ? (l.curve > 0 ? 'Arch ' : 'Smile ') + Math.abs(l.curve) : 'Straight'}</small><input type="range" min="-100" max="100" value="${l.curve}" data-curve aria-label="Curve"></div>
       <div class="zs-range"><span>Letter spacing</span><small>${l.spacing}</small><input type="range" min="-2" max="20" value="${l.spacing}" data-spacing aria-label="Letter spacing"></div>`;
     }
-    html += `<p class="zs-lbl">Print size <small>(real size on the tee)</small></p><div class="zs-chips sp-sizechips">${presetsFor(l.side).map(([n]) => `<button type="button" data-preset="${n}" class="${presetOn(l, n) ? 'is-on' : ''}" aria-pressed="${presetOn(l, n)}">${n}${presetPrice(n) ? ` <small>₹${presetPrice(n)}</small>` : ''}</button>`).join('')}<button type="button" class="sp-soon" data-soon aria-disabled="true">Larger than A2 <small>Coming soon</small></button></div>
+    html += `<p class="zs-lbl">Print size <small>(real size on the tee)</small></p><div class="zs-chips sp-sizechips">${presetsFor(l.side).map(([n]) => `<button type="button" data-preset="${n}" class="${presetOn(l, n) ? 'is-on' : ''}" aria-pressed="${presetOn(l, n)}">${n}${presetPrice(n) ? ` <small>${presetPrice(n) === 'on request' ? 'Price on request' : '₹' + presetPrice(n)}</small>` : ''}</button>`).join('')}</div>
       <div class="zs-range"><span>Size</span><small data-size-out>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in printed</small><input type="range" min="0.8" max="${fmt(maxW)}" step="0.1" value="${l.w}" data-w aria-label="Size"></div>
       <div class="zs-range"><span>Rotate</span><small data-rot-out>${Math.round(l.rot)}°</small><input type="range" min="-180" max="180" value="${l.rot}" data-rot aria-label="Rotate"></div>
       <div class="zs-chips"><button type="button" data-act="centre">Centre</button><button type="button" data-act="flip">Flip</button><button type="button" data-act="fit">Fit area</button><button type="button" data-act="dup">Duplicate</button><button type="button" data-act="copy">Copy to ${l.side === 'front' ? 'back' : 'front'}</button><button type="button" data-act="del" class="zs-danger">✕ Delete</button></div>
@@ -496,6 +497,7 @@
       return { name, label: name.replace('Embroidery ', 'Embroidery · '), box: b, over: m > 10 };
     }
     const p = paperOf(b.w, b.h);
+    if (p[0] === 'XL') return { name: 'XL DTF', label: 'Larger than A2 (price on confirmation)', box: b, tbc: true };
     const name = `${p[0]} DTF`;
     return { name, label: `${p[0]} DTF`, box: b };
   }
@@ -506,41 +508,32 @@
     const q = totalQty();
     const basePrice = priceOf(base());
     const prints = [];
-    ['front', 'back'].forEach((side) => {
-      const pc = printClass(side); if (!pc) return;
-      prints.push({ side, pc, pp: printPrice(side, pc.name) });
-    });
+    ['front', 'back'].forEach((side) => { const pc = printClass(side); if (pc) prints.push({ side, pc, pp: pc.tbc ? 0 : printPrice(side, pc.name) }); });
+    const tbc = prints.some((p) => p.pc.tbc);
     const printSum = prints.reduce((a, p) => a + p.pp, 0);
     const per = basePrice + printSum;
     let html = `<div class="zs-qline"><span>T-shirt<small>${esc(base().name)} · ${esc(base().spec)} · ${esc(st.color)}</small></span><b>${money(basePrice)}</b></div>`;
     if (prints.length) {
-      html += `<div class="zs-qline"><span>Printing</span><b>${money(printSum)}</b></div>`;
-      html += prints.map((p) => `<div class="zs-qsub"><span>${p.side === 'front' ? 'Front' : 'Back'} · ${esc(p.pc.label)}<small>${fmt(p.pc.box.w)} × ${fmt(p.pc.box.h)} in</small></span><b>${money(p.pp)}</b></div>`).join('');
+      html += prints.map((p) => `<div class="zs-qsub"><span>${p.side === 'front' ? 'Front' : 'Back'} · ${esc(p.pc.label)}<small>${fmt(p.pc.box.w)} × ${fmt(p.pc.box.h)} in printed</small></span><b>${p.pc.tbc ? 'To confirm' : '≈ ' + money(p.pp)}</b></div>`).join('');
     } else {
-      html += `<div class="zs-qline zs-qline--muted"><span>Printing<small>Add a design to see the print cost</small></span><b>—</b></div>`;
+      html += `<div class="zs-qline zs-qline--muted"><span>Printing<small>Add a design to see the approximate print cost</small></span><b>—</b></div>`;
     }
-    html += `<div class="zs-qeq">${money(basePrice)} T-shirt + ${money(printSum)} printing = <b>${money(per)}</b></div>`;
-    html += `<div class="zs-qeta">${isEmb() ? '🧵 Embroidery orders are delivered in <b>about 2 weeks</b>' : '🚚 Printed in 24–48 hrs · delivered in <b>7–8 days</b>'}</div>`;
+    if (tbc) html += '<p class="sp-tbc">A print larger than A2 needs a quick check. We will confirm its price on WhatsApp.</p>';
+    html += `<div class="zs-qeta">${isEmb() ? '🧵 Embroidery: delivered in <b>about 2 weeks</b> after confirmation' : '🚚 Printed in 24–48 hrs after confirmation · delivered in <b>7–8 days</b>'}</div>`;
     $('[data-quote-rows]').innerHTML = html;
-    $('[data-per]').textContent = money(per);
+    $('[data-per]').textContent = tbc ? `${money(per)} + print to confirm` : `≈ ${money(per)}`;
     $('[data-qty-out]').textContent = `${q} pc${q === 1 ? '' : 's'}`;
-    $('[data-total]').textContent = money(per * q);
-    proQuote(per * q, q);
-    const t1 = CFG.offers.tier1Qty; const t2 = CFG.offers.tier2Qty;
-    const tip = q < t1 ? `Add ${t1 - q} more piece${t1 - q > 1 ? 's' : ''} for extra ${CFG.offers.tier1Pct}% off your cart.` : q < t2 ? `Extra ${CFG.offers.tier1Pct}% off applies. Add ${t2 - q} more for extra ${CFG.offers.tier2Pct}% off.` : `Extra ${CFG.offers.tier2Pct}% off applies at checkout.`;
-    $$('[data-tip]').forEach((t) => { t.textContent = tip; });
-    $$('[data-tip-btn]').forEach((b) => { const add = q < t1 ? t1 - q : q < t2 ? t2 - q : 0; b.hidden = !add; b.dataset.tipAdd = add; b.textContent = `+${add} pcs`; });
-    // print type rows
+    $('[data-total]').textContent = tbc ? 'To be confirmed' : `≈ ${money(per * q)}`;
+    proQuote(per * q, q, tbc);
     $('[data-print-rows]').innerHTML = ['front', 'back'].map((side) => {
       const pc = printClass(side); if (!pc) return '';
       return `<div class="zs-pt"><div class="zs-pt__h"><b>${side === 'front' ? 'Front' : 'Back'}</b><small>${fmt(pc.box.w)} × ${fmt(pc.box.h)} in · ${esc(pc.label)}</small></div>
         <div class="zs-seg2"><button type="button" data-ptype="${side}|DTF" class="${st.print[side] === 'DTF' ? 'is-on' : ''}">DTF print</button><button type="button" data-ptype="${side}|Embroidery" class="${st.print[side] === 'Embroidery' ? 'is-on' : ''}">Embroidery</button></div>
         ${pc.over ? '<p class="zs-note bad">Embroidery is max 10 × 10 in. Make the design smaller or choose DTF.</p>' : '<p class="zs-note">Embroidery: max 10 × 10 in per design.</p>'}</div>`;
     }).join('') || '<p class="muted zs-empty">Add a design to choose DTF print or embroidery.</p>';
-    const agreed = !!($('[data-agree]') || {}).checked;
-    const ok = !!SO && q > 0 && st.layers.length > 0 && agreed && !['front', 'back'].some((s) => (printClass(s) || {}).over);
-    $('[data-add]').disabled = !ok;
-    $('[data-add-hint]').textContent = !SO ? 'Online ordering for Studio is paused for a moment. Please try again shortly or contact us on WhatsApp.' : !st.layers.length ? 'Add an image or text to your tee first.' : !q ? 'Choose at least 1 piece.' : !agreed ? 'Please tick the box above to confirm you understand custom tees can’t be returned.' : '';
+    const hint = !st.layers.length ? 'Add an image or text to your tee first.' : !q ? 'Choose at least 1 piece.' : ['front', 'back'].some((s2) => (printClass(s2) || {}).over) ? 'Embroidery is max 10 × 10 in. Make the design smaller or choose DTF.' : '';
+    const send = $('[data-wa-send]'); if (send) send.disabled = !!hint;
+    const h = $('[data-wa-hint]'); if (h) h.textContent = hint;
     $$('[data-qty-size]').forEach((i) => { if (document.activeElement !== i) i.value = st.qty[i.dataset.qtySize]; i.closest('.zs-size').classList.toggle('is-on', st.qty[i.dataset.qtySize] > 0); });
   }
 
@@ -696,7 +689,7 @@
   function resetDesign(confirmFirst) {
     if (confirmFirst && st.layers.length && !resetDesign.armed) { resetDesign.armed = true; toast('Tap “Start a new design” again to clear everything.'); setTimeout(() => { resetDesign.armed = false; }, 3000); return; }
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-    resetDesign.armed = false; st.layers = []; st.files = {}; st.sel = null; st.qty = { XS: 0, S: 0, M: 1, L: 0, XL: 0, XXL: 0 }; hist.past = []; hist.future = []; $('[data-done]').hidden = true; syncUndo(); renderAll();
+    resetDesign.armed = false; st.layers = []; st.files = {}; st.sel = null; st.qty = { XS: 0, S: 0, M: 1, L: 0, XL: 0, XXL: 0 }; hist.past = []; hist.future = []; { const dn = $('[data-done]'); if (dn) dn.hidden = true; } { const s2 = $('[data-wa-step2]'); if (s2) s2.hidden = true; } syncUndo(); renderAll();
   }
 
 
@@ -760,19 +753,18 @@
       const l = sel(); const row = $('.sp-place__row', place);
       if (row && row.dataset.pside !== st.side) {
         row.dataset.pside = st.side;
-        row.innerHTML = presetsFor(st.side).map(([n]) => { const pr = presetPrice(n); return `<button type="button" data-place-preset="${n}" aria-pressed="false">${n}${pr ? `<small>₹${pr}</small>` : ''}</button>`; }).join('')
-          + '<button type="button" class="sp-soon" data-soon aria-disabled="true">Larger than A2<small>Coming soon</small></button>';
+        row.innerHTML = presetsFor(st.side).map(([n]) => { const pr = presetPrice(n); return `<button type="button" data-place-preset="${n}" aria-pressed="false">${n}${pr ? `<small>${pr === 'on request' ? 'Price on request' : '₹' + pr}</small>` : ''}</button>`; }).join('');
       }
       $$('[data-place-preset]', place).forEach((b) => { const on = presetOn(l, b.dataset.placePreset); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
       const now = $('[data-place-now]', place); const pc = printClass(st.side);
-      if (now && l) now.innerHTML = `Printed size: <b>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}${l.w >= maxWOf(l) - 0.03 ? ` · <span class="sp-max">${pc && pc.name === 'A2 DTF' ? 'Maximum print size (A2) reached' : 'Largest size that fits the print area'}</span>` : ''}`;
+      if (now && l) now.innerHTML = `Printed size: <b>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b>${pc.tbc ? '' : ' ≈ ₹' + ((CFG.print_prices || {})[pc.name] || '')}` : ''}${l.w >= maxWOf(l) - 0.03 ? ' · <span class="sp-max">Largest size that fits the print area</span>' : ''}`;
     }
     applyShadeEl();
     scheduleSave();
     if (PRO.mode === '3d') render3D();
   }
-  function proQuote(total, q) {
-    const t = $('[data-sticky-total]'); if (t) t.textContent = st.layers.length ? `${money(total)} · ${q} pc${q === 1 ? '' : 's'}` : 'Add a design';
+  function proQuote(total, q, tbc) {
+    const t = $('[data-sticky-total]'); if (t) t.textContent = st.layers.length ? (tbc ? `Price to confirm · ${q} pc${q === 1 ? '' : 's'}` : `≈ ${money(total)} · ${q} pc${q === 1 ? '' : 's'}`) : 'Add a design';
     syncSticky();
   }
 
@@ -787,8 +779,8 @@
   }
   function syncSticky() {
     const b = $('[data-sticky-go]'); if (!b) return;
-    b.textContent = PRO.step === 'product' ? 'Next: Design →' : PRO.step === 'design' ? 'Next: Sizes →' : 'Add to Cart';
-    b.classList.toggle('is-ready', PRO.step === 'order' && !$('[data-add]').disabled);
+    b.textContent = PRO.step === 'product' ? 'Next: Design →' : PRO.step === 'design' ? 'Next: Sizes →' : 'Send on WhatsApp';
+    const ws = $('[data-wa-send]'); b.classList.toggle('is-ready', PRO.step === 'order' && !!ws && !ws.disabled);
   }
 
   /* ---------- 3D view (2.5D turntable built from real front/back mockups) ---------- */
@@ -958,9 +950,76 @@
     });
   }
 
+  /* ---------- WhatsApp enquiry ---------- */
+  const WA = { id: null, files: null };
+  async function buildFiles(id) {
+    const out = [];
+    out.push(new File([await toBlob(await sheetCanvas(id), 'image/jpeg', 0.9)], `${id}-design-front-back.jpg`, { type: 'image/jpeg' }));
+    for (const side of ['front', 'back']) {
+      if (!sideLayers(side).length) continue;
+      const S = side === 'front' ? 'front' : 'back';
+      out.push(new File([await toBlob(await mockupCanvas(side), 'image/jpeg', 0.9)], `${id}-${S}-mockup.jpg`, { type: 'image/jpeg' }));
+      const pf = await printCanvas(side); out.push(new File([await toBlob(pf.c)], `${id}-${S}-print-${pf.ppi}dpi.png`, { type: 'image/png' }));
+      for (const [k, l] of sideLayers(side).filter((x) => x.type === 'image').entries()) {
+        let f = st.files[l.src];
+        if (!f && st.assets[l.src]) { const b = await (await fetch(st.assets[l.src])).blob(); f = new File([b], l.name || `artwork-${k + 1}.png`, { type: b.type || 'image/png' }); }
+        if (f) out.push(new File([f], `${id}-${S}-original-${k + 1}-${(l.name || 'artwork').replace(/[^\w.-]+/g, '_')}`, { type: f.type }));
+      }
+    }
+    return out;
+  }
+  function waText(id) {
+    const q = totalQty(); const sizes = SIZES.filter((x) => st.qty[x] > 0).map((x) => `${x}×${st.qty[x]}`).join(', ');
+    const lines = ['Hi ZEYOV! I designed a custom T-shirt in Zeyov Studio and would like a quote. 👕', '', `Design ID: ${id}`, `T-shirt: ${base().name} · ${base().spec}`, `Colour: ${st.color}`, `Sizes: ${sizes} (${q} pc${q === 1 ? '' : 's'})`];
+    let tbc = false; let printSum = 0;
+    ['front', 'back'].forEach((side) => {
+      const sm = sideSummary(side); if (!sm) return; const pc = sm.pc; if (pc.tbc) tbc = true; else printSum += printPrice(side, pc.name);
+      lines.push(`${side === 'front' ? 'Front' : 'Back'}: ${st.print[side] === 'Embroidery' ? 'Embroidery' : 'DTF print'} · ${fmt(pc.box.w)} × ${fmt(pc.box.h)} in · ${pc.tbc ? 'larger than A2 (price to confirm)' : pc.label}`);
+      lines.push(`   Placement: ${sm.text.split(' · ').slice(2).join(' · ')}`);
+      if (sm.items) lines.push(`   Design: ${sm.items.length > 400 ? sm.items.slice(0, 400) + '…' : sm.items}`);
+    });
+    const per = priceOf(base()) + printSum;
+    lines.push(tbc ? `Approx. price: ${money(per)} per piece + print price to confirm` : `Approx. price: ${money(per)} per piece · ${money(per * q)} for ${q} pc${q === 1 ? '' : 's'}`);
+    const name = (($('[data-wa-name]') || {}).value || '').trim(); const note = (($('[data-wa-note]') || {}).value || '').trim();
+    if (name) lines.push(`Name: ${name}`);
+    if (note) lines.push(`Note: ${note}`);
+    lines.push('', 'I will send my design images in this chat now.');
+    return lines.join('\n');
+  }
+  async function waSend(btn) {
+    if (btn.disabled) return;
+    const num = String(CFG.whatsapp || '').replace(/\D/g, '');
+    if (!num) { toast('WhatsApp is not set up yet. Please contact us.'); return; }
+    WA.id = 'ZS-' + Date.now().toString(36).toUpperCase().slice(-6); WA.files = null;
+    const url = `https://wa.me/${num}?text=${encodeURIComponent(waText(WA.id))}`;
+    window.open(url, '_blank', 'noopener');
+    $('[data-wa-step2]').hidden = false; $('[data-wa-step2]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const sh = $('[data-wa-share]');
+    const canShare = !!(navigator.canShare && navigator.share);
+    sh.textContent = canShare ? 'Share design images to WhatsApp' : 'Download design images';
+    $('[data-wa-share-hint]').textContent = canShare ? 'Pick WhatsApp, then the ZEYOV chat.' : 'On a computer: download the images, then attach them in the ZEYOV WhatsApp chat (📎).';
+    try { WA.files = await buildFiles(WA.id); } catch (e) { WA.files = null; }
+  }
+  async function waShare(btn) {
+    btn.classList.add('is-loading'); btn.disabled = true;
+    try {
+      if (!WA.files) WA.files = await buildFiles(WA.id || ('ZS-' + Date.now().toString(36).toUpperCase().slice(-6)));
+      const files = WA.files;
+      if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
+        await navigator.share({ files, text: `ZEYOV Studio design ${WA.id}` });
+      } else {
+        for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 300)); }
+        toast('Images downloaded. Attach them in the ZEYOV WhatsApp chat.');
+      }
+    } catch (e) { if (e && e.name !== 'AbortError') toast('Could not share the images. Please try again.'); }
+    finally { btn.classList.remove('is-loading'); btn.disabled = false; }
+  }
+
   /* ---------- events ---------- */
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button, summary'); if (!t) return;
+    if (t.hasAttribute('data-wa-send')) { waSend(t); return; }
+    if (t.hasAttribute('data-wa-share')) { waShare(t); return; }
     const d = t.dataset;
     if (d.go) go(d.go, true);
     else if (d.mode) setMode(d.mode);
@@ -972,7 +1031,7 @@
     else if (t.hasAttribute('data-sticky-go')) {
       if (PRO.step === 'product') go('design', true);
       else if (PRO.step === 'design') go('order', true);
-      else { const add = $('[data-add]'); if (!add.disabled) add.click(); else { $('[data-add-hint]').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast($('[data-add-hint]').textContent || 'Please complete the steps first.'); } }
+      else { const ws = $('[data-wa-send]'); if (ws && !ws.disabled) ws.click(); else { const h = $('[data-wa-hint]'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast((h && h.textContent) || 'Please complete the steps first.'); } }
     }
     else if (t.hasAttribute('data-upload') || t.hasAttribute('data-add-text')) { if (PRO.mode === '3d') setMode('edit'); if (PRO.step !== 'design') go('design'); }
   });

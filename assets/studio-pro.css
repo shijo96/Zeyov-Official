@@ -172,3 +172,15 @@
 .sp-soon{opacity: .55;cursor: not-allowed;border-style: dashed !important}
 .sp-soon small{color: #9B5B12 !important}
 .sp-max{color: #9B5B12;font-weight: 600}
+
+/* WhatsApp enquiry */
+.sp-quote__h{font-size: 11px;letter-spacing: .18em;text-transform: uppercase;color: var(--gold);font-weight: 700;margin-bottom: 8px}
+.sp-tbc{margin: 8px 0;padding: 8px 10px;border-radius: 10px;background: rgba(201,151,63,.16);color: #F4EDE2;font-size: 12.5px}
+.sp-wa{margin-top: 14px;display: grid;gap: 6px}
+.sp-wa .input{width: 100%;padding: 10px 12px;border-radius: 12px;border: 1px solid #e5dccd;background: #fff;color: #15120E;font: inherit}
+.sp-wa__btn{background: #1FAF54 !important;border-color: #1FAF54 !important;color: #fff !important;display: inline-flex;justify-content: center;align-items: center;gap: 8px;margin-top: 6px}
+.sp-wa__btn .icon,.sp-wa__btn svg{width: 20px;height: 20px}
+.sp-wa__btn:disabled{opacity: .5}
+.sp-wa__step2{margin-top: 8px;padding: 14px;border-radius: 16px;background: #EAF8EF;color: #14532D;display: grid;gap: 8px}
+.sp-wa__step2 p{font-size: 13px}
+.sp-wa__step2[hidden]{display: none}
