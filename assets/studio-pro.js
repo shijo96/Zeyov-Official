@@ -724,8 +724,8 @@
     if (place) {
       place.hidden = !sel() || PRO.mode !== 'edit';
       const l = sel(); const row = $('.sp-place__row', place);
-      if (row && row.dataset.side !== st.side) {
-        row.dataset.side = st.side;
+      if (row && row.dataset.pside !== st.side) {
+        row.dataset.pside = st.side;
         row.innerHTML = presetsFor(st.side).map(([n]) => { const pr = presetPrice(n); return `<button type="button" data-place-preset="${n}" aria-pressed="false">${n}${pr ? `<small>₹${pr}</small>` : ''}</button>`; }).join('')
           + '<button type="button" class="sp-soon" data-soon aria-disabled="true">Larger than A2<small>Coming soon</small></button>';
       }
