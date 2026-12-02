@@ -177,7 +177,15 @@
     const w = l.w * ppi() * s; const h = w * (l.aspect || 1);
     return { cx: (a.x + l.x * ppi()) * s, cy: (a.y + l.y * ppi()) * s, w, h };
   }
+  function keepInside(l) {
+    const ai = areaIn(l.side); const b = inkBox(l);
+    if (b.w > ai.w + 0.01 || b.h > ai.h + 0.01) { l.w = clampW(l, l.w); }
+    const c = inkBox(l);
+    if (c.x0 < 0) l.x -= c.x0; else if (c.x1 > ai.w) l.x -= c.x1 - ai.w;
+    if (c.y0 < 0) l.y -= c.y0; else if (c.y1 > ai.h) l.y -= c.y1 - ai.h;
+  }
   function renderStage() {
+    st.layers.forEach(keepInside);
     mock.src = mockSrc(); mock.style.transform = fitCSS(base().handle, st.color);
     placeArea();
     layersEl.innerHTML = sideLayers().map((l) => {
@@ -297,7 +305,7 @@
     $('[data-layer-list]').innerHTML = list.length ? list.slice().reverse().map((l) => {
       const src = l.type === 'image' ? st.assets[l.src] : st.assets[l.id];
       const label = l.type === 'image' ? esc(l.name || 'Image') : '“' + esc((l.text || '').slice(0, 24)) + '”';
-      return `<div class="zs-li ${l.id === st.sel ? 'is-sel' : ''}" data-pick="${l.id}"><span class="zs-li__img"><img src="${src || ''}" alt=""></span><span class="zs-li__t"><b>${label}</b><small>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</small></span>
+      return `<div class="zs-li ${l.id === st.sel ? 'is-sel' : ''}" data-pick="${l.id}"><span class="zs-li__img"><img src="${src || ''}" alt=""></span><span class="zs-li__t"><b>${label}</b><small>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in printed</small></span>
         <button type="button" data-up="${l.id}" aria-label="Bring forward">▲</button><button type="button" data-down="${l.id}" aria-label="Send back">▼</button><button type="button" data-rm="${l.id}" aria-label="Delete">✕</button></div>`;
     }).join('') : '';
     $('[data-side-label]').textContent = st.side === 'front' ? 'Front' : 'Back';
@@ -332,7 +340,7 @@
       <div class="zs-range"><span>Letter spacing</span><small>${l.spacing}</small><input type="range" min="-2" max="20" value="${l.spacing}" data-spacing aria-label="Letter spacing"></div>`;
     }
     html += `<p class="zs-lbl">Print size <small>(real size on the tee)</small></p><div class="zs-chips sp-sizechips">${presetsFor(l.side).map(([n]) => `<button type="button" data-preset="${n}" class="${presetOn(l, n) ? 'is-on' : ''}" aria-pressed="${presetOn(l, n)}">${n}${presetPrice(n) ? ` <small>₹${presetPrice(n)}</small>` : ''}</button>`).join('')}<button type="button" class="sp-soon" data-soon aria-disabled="true">Larger than A2 <small>Coming soon</small></button></div>
-      <div class="zs-range"><span>Size</span><small data-size-out>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</small><input type="range" min="0.8" max="${fmt(maxW)}" step="0.1" value="${l.w}" data-w aria-label="Size"></div>
+      <div class="zs-range"><span>Size</span><small data-size-out>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in printed</small><input type="range" min="0.8" max="${fmt(maxW)}" step="0.1" value="${l.w}" data-w aria-label="Size"></div>
       <div class="zs-range"><span>Rotate</span><small data-rot-out>${Math.round(l.rot)}°</small><input type="range" min="-180" max="180" value="${l.rot}" data-rot aria-label="Rotate"></div>
       <div class="zs-chips"><button type="button" data-act="centre">Centre</button><button type="button" data-act="flip">Flip</button><button type="button" data-act="fit">Fit area</button><button type="button" data-act="dup">Duplicate</button><button type="button" data-act="copy">Copy to ${l.side === 'front' ? 'back' : 'front'}</button><button type="button" data-act="del" class="zs-danger">✕ Delete</button></div>
       ${l.type === 'text' ? '<p class="zs-note ok">Text prints crisp at any size.</p>' : dpiNote(l)}`;
@@ -346,7 +354,7 @@
   function syncAdjust(soft) {
     const l = sel(); if (!l) return;
     if (!soft) { renderAdjust(); return; }
-    const so = $('[data-size-out]', adj); if (so) so.textContent = `${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in`;
+    const so = $('[data-size-out]', adj); if (so) so.textContent = `${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in printed`;
     const w = $('[data-w]', adj); if (w && document.activeElement !== w) w.value = l.w;
     const r = $('[data-rot]', adj); if (r && document.activeElement !== r) r.value = l.rot;
     const ro = $('[data-rot-out]', adj); if (ro) ro.textContent = Math.round(l.rot) + '°';
@@ -757,7 +765,7 @@
       }
       $$('[data-place-preset]', place).forEach((b) => { const on = presetOn(l, b.dataset.placePreset); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
       const now = $('[data-place-now]', place); const pc = printClass(st.side);
-      if (now && l) now.innerHTML = `Printed size: <b>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}${l.w >= maxWOf(l) - 0.03 ? ' · <span class="sp-max">Maximum size (A2) reached</span>' : ''}`;
+      if (now && l) now.innerHTML = `Printed size: <b>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}${l.w >= maxWOf(l) - 0.03 ? ` · <span class="sp-max">${pc && pc.name === 'A2 DTF' ? 'Maximum print size (A2) reached' : 'Largest size that fits the print area'}</span>` : ''}`;
     }
     applyShadeEl();
     scheduleSave();
