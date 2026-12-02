@@ -193,7 +193,7 @@
     const pr = it.properties || {};
     if (pr['Design ID']) {
       const keep = ['Design ID', 'T-shirt', 'Front print', 'Back print'];
-      variant += `<span class="line__props">${keep.filter((k) => pr[k] && pr[k] !== 'None').map((k) => `<span><b>${esc(k)}:</b> ${esc(String(pr[k]).split(' · top edge')[0])}</span>`).join('')}${Object.keys(pr).some((k) => /file|mockup|artwork/i.test(k)) ? '<span class="line__ok">✓ Design files attached</span>' : ''}</span>`;
+      variant += `<span class="line__props">${keep.filter((k) => pr[k] && pr[k] !== 'None').map((k) => `<span><b>${esc(k)}:</b> ${esc(String(pr[k]).split(' · top edge')[0])}</span>`).join('')}${Object.keys(pr).some((k) => /file|mockup|artwork/i.test(k)) ? '<span class="line__ok">✓ Design files attached</span>' : ''}<span class="line__pay">Online payment only · no COD for custom tees</span></span>`;
     }
     const was = it.original_line_price > it.final_line_price ? `<s class="price__was">${money(it.original_line_price)}</s>` : '';
     return `<div class="line" data-key="${esc(it.key)}">
@@ -227,6 +227,7 @@
     if (orderSave > 0) rows += `<div class="save"><span>Cart Discount${tierPct(cart.item_count) ? ` (${tierPct(cart.item_count)}%)` : ''}</span><span>−${money(orderSave)}</span></div>`;
     rows += `<div class="grand"><span>Total</span><span>${money(cart.total_price)}</span></div>`;
     const foot = `<div class="totals">${rows}</div>
+      ${cart.items.some((i) => i.properties && i.properties['Design ID']) ? '<p class="drawer__paynote">Your cart has a custom Studio tee, so please pay online at checkout (UPI, card, net banking). Cash on Delivery is not available for custom designs.</p>' : ''}
       <form action="${url('cart')}" method="post"><button class="btn btn--block" name="checkout" type="submit">Checkout · ${money(cart.total_price)} <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
       <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">${O.codFee > 0 ? `Free delivery on online payment · COD +₹${O.codFee}` : 'Free delivery on all orders · Cash on Delivery available'}</p>`;
     foots.forEach((f) => { f.innerHTML = foot; f.hidden = false; });

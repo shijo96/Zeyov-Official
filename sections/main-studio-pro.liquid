@@ -170,13 +170,13 @@
         <div class="sp-quote">
           <div class="zs-qrows" data-quote-rows></div>
           <div class="zs-qsum"><div><span>Per piece</span><b data-per>—</b></div><div class="zs-total"><span>Total</span><b data-total>—</b></div></div>
-          {% if section.settings.price_note != blank %}<p class="sp-note">{% if settings.cod_fee > 0 %}{{ section.settings.price_note | replace: '[cod]', settings.cod_fee }}{% else %}{% if section.settings.price_note contains '[cod]' %}Prices include taxes. Free delivery on every order, including Cash on Delivery.{% else %}{{ section.settings.price_note }}{% endif %}{% endif %}</p>{% endif %}
+          <p class="sp-note sp-pay"><b>Online payment only</b> · UPI, cards, net banking or wallets. Cash on Delivery is not available for custom designs. Prices include taxes · free delivery.</p>
         </div>
 
         <div class="zs-policy sp-policy" role="note">
           <b>Made only for you</b>
-          <p>Custom tees are made to your design, so they <strong>can't be returned, refunded or exchanged</strong>, including for size. If we make a mistake, like a damaged tee or a print that doesn't match your design, we redo it free.</p>
-          <label class="zs-agree"><input type="checkbox" data-agree> <span>I understand custom tees can't be returned or exchanged.</span></label>
+          <p>Custom tees are made to your design, so they are <strong>prepaid only (no Cash on Delivery)</strong> and <strong>can't be returned, refunded or exchanged</strong>, including for size. If we make a mistake, like a damaged tee or a print that doesn't match your design, we redo it free.</p>
+          <label class="zs-agree"><input type="checkbox" data-agree> <span>I understand custom tees are paid online and can't be returned or exchanged.</span></label>
         </div>
         <button type="button" class="btn btn--block zs-cta sp-cta" data-add disabled>{% render 'icon', name: 'cart' %} Add to Cart</button>
         <p class="sp-note zs-hint" data-add-hint></p>
