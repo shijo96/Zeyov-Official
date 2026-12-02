@@ -26,7 +26,7 @@
     ],
     "photos": { {%- for blk in section.blocks -%}{%- if blk.settings.front != blank or blk.settings.back != blank -%}{{ blk.settings.style | append: '|' | append: blk.settings.color | json }}: { "front": {% if blk.settings.front != blank %}{{ blk.settings.front | image_url: width: 1200 | json }}{% else %}null{% endif %}, "back": {% if blk.settings.back != blank %}{{ blk.settings.back | image_url: width: 1200 | json }}{% else %}null{% endif %}, "z": {{ blk.settings.zoom | default: 100 }}, "x": {{ blk.settings.move_x | default: 0 }}, "y": {{ blk.settings.move_y | default: 0 }} },{%- endif -%}{%- endfor -%}"_": null },
     "tryon": { "on": {{ section.settings.tryon_on | json }}, "endpoint": {{ section.settings.tryon_endpoint | json }} },
-    "print_prices": { "Logo DTF": 49, "A6 DTF": 69, "A5 DTF": 99, "A4 DTF": 129, "A3 DTF": 179, "A2 DTF": 249, "Embroidery up to 4 in": 149, "Embroidery up to 7 in": 249, "Embroidery up to 10 in": 349 },
+    "print_prices": { "Logo DTF": 49, "A6 DTF": 69, "A5 DTF": 99, "A4 DTF": 149, "A3 DTF": 199, "A2 DTF": 289, "Embroidery up to 4 in": 149, "Embroidery up to 7 in": 249, "Embroidery up to 10 in": 349 },
     "studio": {%- if sp != blank and sp.variants.size > 0 -%}{
       "url": {{ sp.url | json }},
       "vmap": { {%- for v in sp.variants -%}{{ v.option1 | append: '|' | append: v.option2 | json }}: [{{ v.id }}, {{ v.price }}, {{ v.available }}]{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }
