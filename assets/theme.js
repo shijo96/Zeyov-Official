@@ -188,7 +188,6 @@
     if (isStudio) it = Object.assign({}, it, { url: '/pages/studio' });
     let deal = '';
     if (g && g.pct && it.original_line_price > it.final_line_price) deal = `<span class="line__deal">Bundle of ${g.qty}: extra ${g.pct}% off</span>`;
-    else if (g && g.qty === 1 && !isStudio) deal = `<span class="line__deal hint">Add 1 more of this product: extra ${O.bundle2Pct}% off</span>`;
     let variant = isStudio && it.options_with_values ? `<span class="line__variant">${[pr0('Size') && 'Size ' + pr0('Size'), pr0('Colour'), it.options_with_values[0] && it.options_with_values[0].value].filter(Boolean).map(esc).join(' · ')}</span>` : it.variant_title && it.variant_title !== 'Default Title' ? `<span class="line__variant">${esc(it.variant_title)}</span>` : '';
     const pr = it.properties || {};
     if (pr['Design ID']) {
