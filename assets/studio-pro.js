@@ -36,8 +36,9 @@
   const ppi = () => PPI_FIT[(CFG.bases.find((b) => b.key === st.base) || {}).fit] || 23;
   // print area sized like the reference: ~88% of the torso width, from below the collar to near the hem
   const AREA = {
-    oversized: { front: { x: 200, y: 210, w: 400, h: 650 }, back: { x: 200, y: 180, w: 400, h: 680 } },
-    regular: { front: { x: 200, y: 210, w: 400, h: 650 }, back: { x: 200, y: 180, w: 400, h: 680 } }
+    // max print: oversized front 18 x 26 in, back 20 x 27 in (A2 16.5 x 23.4 fits with room); regular front 16 x 24, back 18 x 25
+    oversized: { front: { x: 193, y: 215, w: 414, h: 598 }, back: { x: 170, y: 185, w: 460, h: 621 } },
+    regular: { front: { x: 200, y: 215, w: 400, h: 600 }, back: { x: 175, y: 185, w: 450, h: 625 } }
   };
   const PRESETS = [
     ['Left chest', { box: [3.5, 3.5], x: 0.7, y: 0.1 }], ['Centre chest', { box: [4, 4], x: 0.5, y: 0.1 }],
