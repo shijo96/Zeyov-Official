@@ -32,35 +32,39 @@
   };
   // Print areas on the 800 x 1000 mockup (px) and their size in inches (size M).
   // pixels per inch on the 800x1000 stage, measured from the real tee photos (body width vs real chest of size M)
-  const PPI_FIT = { oversized: 23, regular: 25 };
+  const PPI_FIT = { oversized: 26.7, regular: 27.7 };
   const ppi = () => PPI_FIT[(CFG.bases.find((b) => b.key === st.base) || {}).fit] || 23;
   // print area sized like the reference: ~88% of the torso width, from below the collar to near the hem
   const AREA = {
-    // max print: oversized front 18 x 26 in, back 20 x 27 in (A2 16.5 x 23.4 fits with room); regular front 16 x 24, back 18 x 25
-    oversized: { front: { x: 193, y: 215, w: 414, h: 598 }, back: { x: 170, y: 185, w: 460, h: 621 } },
-    regular: { front: { x: 200, y: 215, w: 400, h: 600 }, back: { x: 175, y: 185, w: 450, h: 625 } }
+    // print zone = A2 width; front from ~18% down the tee to ~93%, back starts higher (~12%)
+    oversized: { front: { x: 180, y: 241, w: 440, h: 620 }, back: { x: 180, y: 188, w: 440, h: 672 } },
+    regular: { front: { x: 180, y: 241, w: 440, h: 632 }, back: { x: 180, y: 188, w: 440, h: 678 } }
   };
   // print-size presets per side; box = largest W x H (in) the design is fitted into (either orientation)
   const PRESETS_SIDE = {
     front: [
-      ['Left chest', { box: [3.5, 3.5], x: 0.7, y: 0.08 }], ['Centre chest', { box: [9, 4], x: 0.5, y: 0.08 }],
-      ['A6', { box: [4.1, 5.8] }], ['A5', { box: [5.8, 8.3] }], ['A4', { box: [8.3, 11.7] }],
-      ['Full front · A3', { box: [11.7, 16.5] }], ['Max · A2', { box: [16.5, 23.4] }]
+      ['Left chest', { box: [3, 3], dx: 4.2, top: 1.6 }], ['Centre chest', { box: [8.2, 8.2], top: 1.5 }],
+      ['A6', { box: [4.1, 5.8], top: 1.5 }], ['A5', { box: [5.8, 8.2], top: 1.5 }], ['A4', { box: [8.2, 11.6], top: 1.5 }],
+      ['Full front · A3', { box: [11.6, 16.4], top: 1.0 }], ['Max · A2', { box: [16.4, 23.3], top: 0.3 }]
     ],
     back: [
-      ['Below collar', { box: [3, 3], x: 0.5, y: 0.03 }], ['Upper back', { box: [11.7, 11.7], x: 0.5, y: 0.05 }],
-      ['A6', { box: [4.1, 5.8] }], ['A5', { box: [5.8, 8.3] }], ['A4', { box: [8.3, 11.7] }],
-      ['Full back · A3', { box: [11.7, 16.5] }], ['Max · A2', { box: [16.5, 23.4] }]
+      ['Below collar', { box: [2.5, 2.5], top: 0.5 }], ['Upper back', { box: [11.6, 8.2], top: 1.2 }],
+      ['A6', { box: [4.1, 5.8], top: 1.2 }], ['A5', { box: [5.8, 8.2], top: 1.2 }], ['A4', { box: [8.2, 11.6], top: 1.2 }],
+      ['Full back · A3', { box: [11.6, 16.4], top: 1.0 }], ['Max · A2', { box: [16.4, 23.3], top: 0.3 }]
     ]
   };
   const presetsFor = (side) => PRESETS_SIDE[side] || PRESETS_SIDE.front;
   const PRESETS = PRESETS_SIDE.front.concat(PRESETS_SIDE.back.filter((x) => !PRESETS_SIDE.front.find((y) => y[0] === x[0])));
   const A2_MAX = [16.5, 23.4]; // largest print we produce today; bigger sizes are shown as "coming soon"
-  const PAPER = [['Logo', 3.5, 3.5], ['A6', 4.1, 5.8], ['A5', 5.8, 8.3], ['A4', 8.3, 11.7], ['A3', 11.7, 16.5], ['A2', 16.5, 23.4]];
+  const PAPER = [['Logo', 3.2, 3.2], ['A6', 4.15, 5.85], ['A5', 5.85, 8.3], ['A4', 8.3, 11.7], ['A3', 11.7, 16.5], ['A2', 16.5, 23.4]];
+  const paperOf = (w, h) => {
+    const lo = Math.min(w, h); const hi = Math.max(w, h);
+    if (hi <= 4.5 + 0.01 && w * h <= 10.5) return PAPER[0];
+    return PAPER.find(([, a, c]) => lo <= a + 0.01 && hi <= c + 0.01) || PAPER[PAPER.length - 1];
+  };
   const presetPrice = (n) => {
     const p = (PRESETS.find((x) => x[0] === n) || [])[1]; if (!p) return '';
-    const lo = Math.min(p.box[0], p.box[1]); const hi = Math.max(p.box[0], p.box[1]);
-    const t = PAPER.find(([, a, c]) => lo <= a + 0.05 && hi <= c + 0.05) || PAPER[PAPER.length - 1];
+    const t = paperOf(p.box[0], p.box[1]);
     return (CFG.print_prices || {})[t[0] + ' DTF'];
   };
 
@@ -269,9 +273,9 @@
       const img = new Image();
       img.onload = () => {
         commit();
-        const key = 'a' + uid(); st.assets[key] = rd.result; st.files[key] = file;
+        const key = 'a' + uid(); st.assets[key] = rd.result; st.files[key] = file; const ink = /svg/.test(file.type) ? null : inkFrom(img);
         const ai = areaIn(); const aspect = (img.naturalHeight || 1) / (img.naturalWidth || 1);
-        const l = { id: uid(), type: 'image', side: st.side, src: key, name: file.name, svg: /svg/.test(file.type), natW: img.naturalWidth, natH: img.naturalHeight, aspect, x: ai.w / 2, y: 0, w: 8.3, rot: 0, flip: false };
+        const l = { id: uid(), type: 'image', side: st.side, src: key, name: file.name, svg: /svg/.test(file.type), natW: img.naturalWidth, natH: img.naturalHeight, aspect, ink, x: ai.w / 2, y: 0, w: 8.3, rot: 0, flip: false };
         l.w = clampW(l, 8.3); l.y = Math.min(ai.h / 2, l.w * aspect / 2 + 1);
         st.layers.push(l); st.sel = l.id; renderAll();
         if (!window.matchMedia('(min-width: 990px)').matches) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -393,8 +397,8 @@
   function applyPreset(l, name) {
     commit(); const p = PRESETS.find((x) => x[0] === name)[1]; const ai = areaIn(l.side);
     l.w = presetW(l, name); l.preset = name; const h = l.w * (l.aspect || 1);
-    l.x = p.x != null ? ai.w * p.x : ai.w / 2;
-    l.y = p.y != null ? Math.max(h / 2, ai.h * p.y) : Math.max(h / 2 + 0.5, Math.min(ai.h / 2, h / 2 + 1.5));
+    l.rot = 0; l.x = clamp(ai.w / 2 + (p.dx || 0), l.w / 2, ai.w - l.w / 2);
+    l.y = clamp((p.top != null ? p.top : 1.5) + h / 2, h / 2, ai.h - h / 2);
     renderAll();
   }
   function action(l, a) {
@@ -441,14 +445,31 @@
   }
 
   /* ---------- print classification & quote ---------- */
+  function inkFrom(img) {
+    try {
+      const k = Math.min(1, 320 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const w = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); const h = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h).data; let x0 = w; let y0 = h; let x1 = -1; let y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return { u0: 0, v0: 0, u1: 1, v1: 1 };
+      return { u0: x0 / w, v0: y0 / h, u1: (x1 + 1) / w, v1: (y1 + 1) / h };
+    } catch (e) { return { u0: 0, v0: 0, u1: 1, v1: 1 }; }
+  }
+  // printed box of one layer (ink only), in inches on the print-area axes
+  function inkBox(l) {
+    const W = l.w; const H = l.w * (l.aspect || 1); const k = l.type === 'image' && l.ink ? l.ink : { u0: 0, v0: 0, u1: 1, v1: 1 };
+    const ua = l.flip ? 1 - k.u1 : k.u0; const ub = l.flip ? 1 - k.u0 : k.u1;
+    const xs = [(ua - 0.5) * W, (ub - 0.5) * W]; const ys = [(k.v0 - 0.5) * H, (k.v1 - 0.5) * H];
+    const r = (l.rot || 0) * Math.PI / 180; const c = Math.cos(r); const sn = Math.sin(r);
+    let x0 = 1e9; let y0 = 1e9; let x1 = -1e9; let y1 = -1e9;
+    xs.forEach((x) => ys.forEach((y) => { const X = l.x + x * c - y * sn; const Y = l.y + x * sn + y * c; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }));
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  }
   function sideBox(side) {
     const ls = sideLayers(side); if (!ls.length) return null;
     let x0 = 1e9; let y0 = 1e9; let x1 = -1e9; let y1 = -1e9;
-    ls.forEach((l) => {
-      const w = l.w; const h = l.w * (l.aspect || 1); const r = (l.rot || 0) * Math.PI / 180;
-      const bw = Math.abs(w * Math.cos(r)) + Math.abs(h * Math.sin(r)); const bh = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r));
-      x0 = Math.min(x0, l.x - bw / 2); x1 = Math.max(x1, l.x + bw / 2); y0 = Math.min(y0, l.y - bh / 2); y1 = Math.max(y1, l.y + bh / 2);
-    });
+    ls.forEach((l) => { const b = inkBox(l); x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); y0 = Math.min(y0, b.y0); y1 = Math.max(y1, b.y1); });
     const ai = areaIn(side);
     x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(ai.w, x1); y1 = Math.min(ai.h, y1);
     return { x0, y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2 - ai.w / 2 };
@@ -460,8 +481,7 @@
       const name = m <= 4 ? 'Embroidery up to 4 in' : m <= 7 ? 'Embroidery up to 7 in' : 'Embroidery up to 10 in';
       return { name, label: name.replace('Embroidery ', 'Embroidery · '), box: b, over: m > 10 };
     }
-    const lo = Math.min(b.w, b.h); const hi = Math.max(b.w, b.h);
-    const p = PAPER.find(([, a, c]) => lo <= a + 0.05 && hi <= c + 0.05) || PAPER[PAPER.length - 1];
+    const p = paperOf(b.w, b.h);
     const name = `${p[0]} DTF`;
     return { name, label: `${p[0]} DTF`, box: b };
   }
@@ -731,7 +751,7 @@
       }
       $$('[data-place-preset]', place).forEach((b) => { const on = presetOn(l, b.dataset.placePreset); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
       const now = $('[data-place-now]', place); const pc = printClass(st.side);
-      if (now && l) now.innerHTML = `This design: <b>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}${l.w >= maxWOf(l) - 0.03 ? ' · <span class="sp-max">Maximum size (A2) reached</span>' : ''}`;
+      if (now && l) now.innerHTML = `Printed size: <b>${fmt(inkBox(l).w)} × ${fmt(inkBox(l).h)} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}${l.w >= maxWOf(l) - 0.03 ? ' · <span class="sp-max">Maximum size (A2) reached</span>' : ''}`;
     }
     applyShadeEl();
     scheduleSave();
@@ -945,7 +965,10 @@
   // on phones keep the editing panel close to the tee
   root.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-layer]') && PRO.step !== 'design') go('design'); });
 
-  if (restoreSaved()) setTimeout(() => toast('We restored your last design. Tap “Start a new design” to clear it.'), 600);
+  if (restoreSaved()) {
+    setTimeout(() => toast('We restored your last design. Tap “Start a new design” to clear it.'), 600);
+    Promise.all(st.layers.filter((l) => l.type === 'image' && !l.ink && !l.svg && st.assets[l.src]).map((l) => loadImg(st.assets[l.src]).then((im) => { l.ink = inkFrom(im); }).catch(() => {}))).then(() => renderAll());
+  }
   go('product');
 
   // first render
