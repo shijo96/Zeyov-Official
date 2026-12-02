@@ -168,3 +168,7 @@
 @media (max-width: 989px){
   .sp-stage,.sp-3d,.sp-place,.sp-under{width: min(100%, calc(62svh * .8))}
 }
+
+.sp-soon{opacity: .55;cursor: not-allowed;border-style: dashed !important}
+.sp-soon small{color: #9B5B12 !important}
+.sp-max{color: #9B5B12;font-weight: 600}

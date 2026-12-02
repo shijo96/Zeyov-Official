@@ -40,12 +40,29 @@
     oversized: { front: { x: 193, y: 215, w: 414, h: 598 }, back: { x: 170, y: 185, w: 460, h: 621 } },
     regular: { front: { x: 200, y: 215, w: 400, h: 600 }, back: { x: 175, y: 185, w: 450, h: 625 } }
   };
-  const PRESETS = [
-    ['Left chest', { box: [3.5, 3.5], x: 0.7, y: 0.1 }], ['Centre chest', { box: [4, 4], x: 0.5, y: 0.1 }],
-    ['A6', { box: [4.1, 5.8] }], ['A5', { box: [5.8, 8.3] }], ['A4', { box: [8.3, 11.7] }], ['A3', { box: [11.7, 16.5] }], ['A2', { box: [16.5, 23.4] }]
-  ];
-  const presetPrice = (n) => { const k = /chest/.test(n) ? 'Logo DTF' : n + ' DTF'; return (CFG.print_prices || {})[k]; };
+  // print-size presets per side; box = largest W x H (in) the design is fitted into (either orientation)
+  const PRESETS_SIDE = {
+    front: [
+      ['Left chest', { box: [3.5, 3.5], x: 0.7, y: 0.08 }], ['Centre chest', { box: [9, 4], x: 0.5, y: 0.08 }],
+      ['A6', { box: [4.1, 5.8] }], ['A5', { box: [5.8, 8.3] }], ['A4', { box: [8.3, 11.7] }],
+      ['Full front · A3', { box: [11.7, 16.5] }], ['Max · A2', { box: [16.5, 23.4] }]
+    ],
+    back: [
+      ['Below collar', { box: [3, 3], x: 0.5, y: 0.03 }], ['Upper back', { box: [11.7, 11.7], x: 0.5, y: 0.05 }],
+      ['A6', { box: [4.1, 5.8] }], ['A5', { box: [5.8, 8.3] }], ['A4', { box: [8.3, 11.7] }],
+      ['Full back · A3', { box: [11.7, 16.5] }], ['Max · A2', { box: [16.5, 23.4] }]
+    ]
+  };
+  const presetsFor = (side) => PRESETS_SIDE[side] || PRESETS_SIDE.front;
+  const PRESETS = PRESETS_SIDE.front.concat(PRESETS_SIDE.back.filter((x) => !PRESETS_SIDE.front.find((y) => y[0] === x[0])));
+  const A2_MAX = [16.5, 23.4]; // largest print we produce today; bigger sizes are shown as "coming soon"
   const PAPER = [['Logo', 3.5, 3.5], ['A6', 4.1, 5.8], ['A5', 5.8, 8.3], ['A4', 8.3, 11.7], ['A3', 11.7, 16.5], ['A2', 16.5, 23.4]];
+  const presetPrice = (n) => {
+    const p = (PRESETS.find((x) => x[0] === n) || [])[1]; if (!p) return '';
+    const lo = Math.min(p.box[0], p.box[1]); const hi = Math.max(p.box[0], p.box[1]);
+    const t = PAPER.find(([, a, c]) => lo <= a + 0.05 && hi <= c + 0.05) || PAPER[PAPER.length - 1];
+    return (CFG.print_prices || {})[t[0] + ' DTF'];
+  };
 
   /* ---------- state ---------- */
   const st = {
@@ -214,6 +231,7 @@
     } else if (drag.h === 'rot') {
       let a = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) * 180 / Math.PI + 90;
       a = Math.round(a); if (Math.abs(a % 90) < 4) a = Math.round(a / 90) * 90; l.rot = ((a % 360) + 360) % 360; if (l.rot > 180) l.rot -= 360;
+      l.w = clampW(l, l.w);
     } else {
       const d = Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy);
       l.w = clampW(l, drag.w * d / Math.max(10, drag.d0));
@@ -223,7 +241,14 @@
   const endDrag = () => { if (drag) { drag = null; renderQuote(); } };
   stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
   window.addEventListener('resize', () => renderStage());
-  function clampW(l, w) { const ai = areaIn(l.side); const maxW = Math.min(ai.w, ai.h / (l.aspect || 1)); return clamp(w, 0.8, maxW); }
+  function maxWOf(l) {
+    const ai = areaIn(l.side); const a = l.aspect || 1; const r = (l.rot || 0) * Math.PI / 180;
+    const c = Math.abs(Math.cos(r)); const sn = Math.abs(Math.sin(r));
+    const f1 = c + a * sn; const f2 = sn + a * c; // bbox width/height per inch of design width
+    const capA2 = Math.min(A2_MAX[0] / Math.min(f1, f2), A2_MAX[1] / Math.max(f1, f2));
+    return Math.max(0.8, Math.min(capA2, ai.w / f1, ai.h / f2));
+  }
+  function clampW(l, w) { return clamp(w, 0.8, maxWOf(l)); }
 
   /* ---------- layers ---------- */
   async function addText() {
@@ -283,7 +308,7 @@
     adj.hidden = !l;
     if (!l) return;
     const ai = areaIn(l.side);
-    const maxW = Math.min(ai.w, ai.h / (l.aspect || 1));
+    const maxW = maxWOf(l);
     let html = `<div class="zs-card__head"><span class="zs-num">3</span><h2>Adjust <em>${l.type === 'text' ? '“' + esc((l.text || '').slice(0, 18)) + '”' : esc(l.name || 'image')}</em></h2></div>`;
     if (l.type === 'text') {
       html += `<label class="zs-lbl" for="ZsText">Text</label><textarea id="ZsText" class="input zs-ta" data-adj-text rows="2">${esc(l.text)}</textarea>
@@ -301,7 +326,7 @@
       <div class="zs-range"><span>Curve</span><small>${l.curve ? (l.curve > 0 ? 'Arch ' : 'Smile ') + Math.abs(l.curve) : 'Straight'}</small><input type="range" min="-100" max="100" value="${l.curve}" data-curve aria-label="Curve"></div>
       <div class="zs-range"><span>Letter spacing</span><small>${l.spacing}</small><input type="range" min="-2" max="20" value="${l.spacing}" data-spacing aria-label="Letter spacing"></div>`;
     }
-    html += `<p class="zs-lbl">Print size <small>(real size on the tee)</small></p><div class="zs-chips sp-sizechips">${PRESETS.map(([n]) => `<button type="button" data-preset="${n}" class="${presetOn(l, n) ? 'is-on' : ''}" aria-pressed="${presetOn(l, n)}">${n}${presetPrice(n) ? ` <small>₹${presetPrice(n)}</small>` : ''}</button>`).join('')}</div>
+    html += `<p class="zs-lbl">Print size <small>(real size on the tee)</small></p><div class="zs-chips sp-sizechips">${presetsFor(l.side).map(([n]) => `<button type="button" data-preset="${n}" class="${presetOn(l, n) ? 'is-on' : ''}" aria-pressed="${presetOn(l, n)}">${n}${presetPrice(n) ? ` <small>₹${presetPrice(n)}</small>` : ''}</button>`).join('')}<button type="button" class="sp-soon" data-soon aria-disabled="true">Larger than A2 <small>Coming soon</small></button></div>
       <div class="zs-range"><span>Size</span><small data-size-out>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</small><input type="range" min="0.8" max="${fmt(maxW)}" step="0.1" value="${l.w}" data-w aria-label="Size"></div>
       <div class="zs-range"><span>Rotate</span><small data-rot-out>${Math.round(l.rot)}°</small><input type="range" min="-180" max="180" value="${l.rot}" data-rot aria-label="Rotate"></div>
       <div class="zs-chips"><button type="button" data-act="centre">Centre</button><button type="button" data-act="flip">Flip</button><button type="button" data-act="fit">Fit area</button><button type="button" data-act="dup">Duplicate</button><button type="button" data-act="copy">Copy to ${l.side === 'front' ? 'back' : 'front'}</button><button type="button" data-act="del" class="zs-danger">✕ Delete</button></div>
@@ -332,7 +357,7 @@
     const l = sel(); if (!l) return; const t = e.target;
     if (t.matches('[data-adj-text]')) { clearTimeout(textTimer); textTimer = setTimeout(() => updText({ text: t.value }, false), 150); }
     else if (t.matches('[data-w]')) { l.w = clampW(l, parseFloat(t.value)); renderStage(); syncAdjust(true); renderLayerList(); }
-    else if (t.matches('[data-rot]')) { l.rot = parseFloat(t.value); renderStage(); syncAdjust(true); }
+    else if (t.matches('[data-rot]')) { l.rot = parseFloat(t.value); l.w = clampW(l, l.w); renderStage(); syncAdjust(true); }
     else if (t.matches('[data-curve]')) { t.previousElementSibling.textContent = t.value == 0 ? 'Straight' : (t.value > 0 ? 'Arch ' : 'Smile ') + Math.abs(t.value); clearTimeout(textTimer); textTimer = setTimeout(() => updText({ curve: parseInt(t.value, 10) }, false), 80); }
     else if (t.matches('[data-spacing]')) { t.previousElementSibling.textContent = t.value; clearTimeout(textTimer); textTimer = setTimeout(() => updText({ spacing: parseInt(t.value, 10) }, false), 80); }
     else if (t.matches('[data-fill-pick]')) updText({ fill: t.value }, false);
@@ -698,15 +723,15 @@
     const place = $('[data-place]');
     if (place) {
       place.hidden = !sel() || PRO.mode !== 'edit';
-      const lc = $('[data-place-preset="Left chest"]', place); if (lc) lc.hidden = st.side !== 'front';
-      const l = sel();
-      $$('[data-place-preset]', place).forEach((b) => {
-        const n = b.dataset.placePreset; const on = presetOn(l, n); const pr = presetPrice(n);
-        b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
-        if (!b.dataset.lbl) { b.dataset.lbl = n; b.innerHTML = `${n}${pr ? `<small>₹${pr}</small>` : ''}`; }
-      });
+      const l = sel(); const row = $('.sp-place__row', place);
+      if (row && row.dataset.side !== st.side) {
+        row.dataset.side = st.side;
+        row.innerHTML = presetsFor(st.side).map(([n]) => { const pr = presetPrice(n); return `<button type="button" data-place-preset="${n}" aria-pressed="false">${n}${pr ? `<small>₹${pr}</small>` : ''}</button>`; }).join('')
+          + '<button type="button" class="sp-soon" data-soon aria-disabled="true">Larger than A2<small>Coming soon</small></button>';
+      }
+      $$('[data-place-preset]', place).forEach((b) => { const on = presetOn(l, b.dataset.placePreset); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
       const now = $('[data-place-now]', place); const pc = printClass(st.side);
-      if (now && l) now.innerHTML = `This design: <b>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}`;
+      if (now && l) now.innerHTML = `This design: <b>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}${l.w >= maxWOf(l) - 0.03 ? ' · <span class="sp-max">Maximum size (A2) reached</span>' : ''}`;
     }
     applyShadeEl();
     scheduleSave();
@@ -909,6 +934,7 @@
     else if (d.dl) download(d.dl);
     else if (t.hasAttribute('data-spin')) { PRO.spin ? stopSpin() : startSpin(false); }
     else if (t.hasAttribute('data-tryon-open')) openTryOn();
+    else if (t.hasAttribute('data-soon')) toast('Prints larger than A2 (16.5 × 23.4 in) are coming soon. A2 is the biggest size for now.');
     else if (t.hasAttribute('data-sticky-go')) {
       if (PRO.step === 'product') go('design', true);
       else if (PRO.step === 'design') go('order', true);
