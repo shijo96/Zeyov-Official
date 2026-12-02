@@ -400,8 +400,11 @@
   function applyPreset(l, name) {
     commit(); const p = PRESETS.find((x) => x[0] === name)[1]; const ai = areaIn(l.side);
     l.w = presetW(l, name); l.preset = name; const h = l.w * (l.aspect || 1);
-    l.rot = 0; l.x = clamp(ai.w / 2 + (p.dx || 0), l.w / 2, ai.w - l.w / 2);
-    l.y = clamp((p.top != null ? p.top : 1.5) + h / 2, h / 2, ai.h - h / 2);
+    // place the visible art (ink), not the transparent margins: ink centred at dx, ink top at the preset gap
+    l.rot = 0; const k = l.type === 'image' && l.ink ? l.ink : { u0: 0, v0: 0, u1: 1, v1: 1 }; const u0 = l.flip ? 1 - k.u1 : k.u0; const u1 = l.flip ? 1 - k.u0 : k.u1;
+    const iw = (u1 - u0) * l.w; const ih = (k.v1 - k.v0) * h; const cx = ((u0 + u1) / 2 - 0.5) * l.w;
+    const inkCx = clamp(ai.w / 2 + (p.dx || 0), iw / 2, ai.w - iw / 2); const inkTop = clamp(p.top != null ? p.top : 1.5, 0, Math.max(0, ai.h - ih));
+    l.x = inkCx - cx; l.y = inkTop - (k.v0 - 0.5) * h;
     renderAll();
   }
   function action(l, a) {
