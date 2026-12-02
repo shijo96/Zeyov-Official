@@ -245,10 +245,11 @@
   const endDrag = () => { if (drag) { drag = null; renderQuote(); } };
   stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
   window.addEventListener('resize', () => renderStage());
+  const inkShare = (l) => { const k = l.type === 'image' && l.ink ? l.ink : { u0: 0, v0: 0, u1: 1, v1: 1 }; return [Math.max(0.02, k.u1 - k.u0), Math.max(0.02, k.v1 - k.v0)]; };
   function maxWOf(l) {
     const ai = areaIn(l.side); const a = l.aspect || 1; const r = (l.rot || 0) * Math.PI / 180;
-    const c = Math.abs(Math.cos(r)); const sn = Math.abs(Math.sin(r));
-    const f1 = c + a * sn; const f2 = sn + a * c; // bbox width/height per inch of design width
+    const c = Math.abs(Math.cos(r)); const sn = Math.abs(Math.sin(r)); const [iu, iv] = inkShare(l);
+    const f1 = c * iu + a * iv * sn; const f2 = sn * iu + a * iv * c; // printed (ink) bbox width/height per inch of layer width
     const capA2 = Math.min(A2_MAX[0] / Math.min(f1, f2), A2_MAX[1] / Math.max(f1, f2));
     return Math.max(0.8, Math.min(capA2, ai.w / f1, ai.h / f2));
   }
@@ -390,8 +391,10 @@
     else if (d.act) action(l, d.act);
   });
   function presetW(l, name) {
-    const p = PRESETS.find((x) => x[0] === name)[1]; const a = l.aspect || 1; const [bw, bh] = p.box;
-    return clampW(l, Math.max(Math.min(bw, bh / a), Math.min(bh, bw / a)) - 0.02);
+    const p = PRESETS.find((x) => x[0] === name)[1]; const [iu, iv] = inkShare(l); const a = l.aspect || 1; const [bw, bh] = p.box;
+    const ia = (a * iv) / iu; // ink height per ink width
+    const inkW = Math.max(Math.min(bw, bh / ia), Math.min(bh, bw / ia)) - 0.02;
+    return clampW(l, inkW / iu);
   }
   const presetOn = (l, n) => !!l && l.preset === n && Math.abs(l.w - presetW(l, n)) < 0.05;
   function applyPreset(l, name) {
