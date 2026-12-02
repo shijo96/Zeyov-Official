@@ -952,3 +952,4 @@
   syncUndo(); renderAll();
   window.ZeyovStudio = { st, addText, addImage, printClass, sideSummary };
 })();
+
