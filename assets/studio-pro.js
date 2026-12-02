@@ -1019,7 +1019,7 @@
         else {
           const fd = new FormData(); fd.append('id', WA.id); files.forEach((f) => fd.append('files', f, f.name));
           const r = await fetch(CFG.share_api.replace(/\/$/, '') + '/api/design', { method: 'POST', body: fd });
-          const j = await r.json(); if (j && j.url) { link = j.url; WA.link = link; WA.linkSig = WA.sig; }
+          const j = await r.json(); if (j && j.token) { link = `${location.origin}/pages/studio-design?d=${j.token}`; WA.link = link; WA.linkSig = WA.sig; }
         }
       }
     } catch (e) { link = ''; }

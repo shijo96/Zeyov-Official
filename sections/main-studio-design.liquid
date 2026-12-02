@@ -1,0 +1,48 @@
+{%- comment -%} Design images a customer sent from Zeyov Studio (link in their WhatsApp message): /pages/studio-design?d=<token> {%- endcomment -%}
+<section class="zd" data-zd data-api="https://zeyov-studio-share.shijo96john.workers.dev">
+  <div class="zd__wrap">
+    <p class="zd__eyebrow">Zeyov Studio</p>
+    <h1 class="zd__h" data-zd-title>Custom T-shirt design</h1>
+    <p class="zd__sub" data-zd-sub>Loading the design…</p>
+    <div class="zd__grid" data-zd-grid></div>
+    <a class="btn zd__cta" href="/pages/design-studio">Design your own T-shirt</a>
+  </div>
+</section>
+<style>
+  .zd{background:#15120E;color:#F4EDE2;padding:32px 16px 48px;min-height:70vh}
+  .zd__wrap{max-width:1100px;margin:auto;text-align:center}
+  .zd__eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9973F;font-weight:700}
+  .zd__h{font-size:clamp(22px,4vw,34px);margin:6px 0}
+  .zd__sub{color:#c9b99f;font-size:14px}
+  .zd__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0;align-items:start;text-align:left}
+  .zd__fig{margin:0;background:#fff;border-radius:16px;overflow:hidden}
+  .zd__fig img{display:block;width:100%;height:auto}
+  .zd__fig--file img{background:repeating-conic-gradient(#8a8580 0 25%,#a39e98 0 50%) 0 0/20px 20px}
+  .zd__fig figcaption{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#15120E;font-weight:600;font-size:14px}
+  .zd__fig figcaption a{color:#1FAF54}
+  .zd__cta{background:#C9973F;color:#15120E;border-color:#C9973F}
+</style>
+<script>
+  (function () {
+    var root = document.querySelector('[data-zd]'); if (!root) return;
+    var t = (new URLSearchParams(location.search).get('d') || '').replace(/[^\w-]/g, '');
+    var sub = root.querySelector('[data-zd-sub]');
+    if (!t) { sub.textContent = 'This design link is not complete.'; return; }
+    var label = function (n) { return /front-tshirt/.test(n) ? 'T-shirt front' : /back-tshirt/.test(n) ? 'T-shirt back' : /front-design/.test(n) ? 'Front design file' : /back-design/.test(n) ? 'Back design file' : 'Design'; };
+    fetch(root.dataset.api + '/api/d/' + t).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      root.querySelector('[data-zd-title]').textContent = 'Design ' + d.id;
+      sub.textContent = 'Sent from Zeyov Studio on ' + new Date(d.created).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      var g = root.querySelector('[data-zd-grid]');
+      d.files.forEach(function (f) {
+        var fig = document.createElement('figure'); fig.className = 'zd__fig' + (/-design\./.test(f.name) ? ' zd__fig--file' : '');
+        var img = document.createElement('img'); img.src = f.url; img.alt = label(f.name); img.loading = 'lazy';
+        var cap = document.createElement('figcaption'); cap.textContent = label(f.name);
+        var a = document.createElement('a'); a.href = f.url + '?dl=1'; a.textContent = 'Download'; a.setAttribute('download', f.name); cap.appendChild(a);
+        fig.appendChild(img); fig.appendChild(cap); g.appendChild(fig);
+      });
+    }).catch(function () { sub.textContent = 'This design link has expired or does not exist.'; });
+  })();
+</script>
+{% schema %}
+{ "name": "Studio design images", "settings": [] }
+{% endschema %}
