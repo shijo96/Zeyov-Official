@@ -961,7 +961,7 @@
     if (ls.length === 1 && ls[0].type === 'image') {
       const l = ls[0]; let f = st.files[l.src];
       if (!f && st.assets[l.src]) { const b = await (await fetch(st.assets[l.src])).blob(); f = new File([b], 'design.png', { type: b.type || 'image/png' }); }
-      if (f) { const ext = ((f.type || '').split('/')[1] || 'png').replace('svg+xml', 'svg').replace('jpeg', 'jpg'); return new File([f], `${id}-${side}-design.${ext}`, { type: f.type || 'image/png' }); }
+      if (f && f.size <= 5.5e6 && /^image\/(png|jpeg|webp|svg\+xml|gif)$/.test(f.type)) { const ext = ((f.type || '').split('/')[1] || 'png').replace('svg+xml', 'svg').replace('jpeg', 'jpg'); return new File([f], `${id}-${side}-design.${ext}`, { type: f.type || 'image/png' }); }
     }
     const b = sideBox(side); if (!b) return null;
     const ppi = Math.min(300, Math.floor(2400 / Math.max(b.w, b.h)));
@@ -1001,35 +1001,35 @@
     const name = (($('[data-wa-name]') || {}).value || '').trim(); const note = (($('[data-wa-note]') || {}).value || '').trim();
     if (name) lines.push(`Name: ${name}`);
     if (note) lines.push(`Note: ${note}`);
-    lines.push('', 'Design images attached: T-shirt front & back with the design, and the design files.');
     return lines.join('\n');
   }
+  // one tap: upload the 4 images, then open the ZEYOV chat (wa.me) with every detail + the images link
   async function waSend(btn) {
     if (btn.disabled) return;
     const num = String(CFG.whatsapp || '').replace(/\D/g, '');
     if (!num) { toast('WhatsApp is not set up yet. Please contact us.'); return; }
     if (WA.sig !== waSig() || (!WA.files && !WA.building)) { WA.sig = ''; waPrepare(); }
-    const canFiles = !!(navigator.share && navigator.canShare);
-    if (!WA.files) {
-      btn.classList.add('is-loading'); btn.disabled = true;
-      try { await WA.building; } finally { btn.classList.remove('is-loading'); btn.disabled = false; }
-      if (!WA.files) { toast('Could not prepare your design images. Please try again.'); return; }
-      if (canFiles) { btn.dataset.ready = '1'; toast('Your design is ready. Tap “Send design on WhatsApp” again.'); return; }
-    }
-    const files = WA.files; const text = waText(WA.id);
-    if (canFiles && navigator.canShare({ files })) {
-      // phone: one share sends the images with all the details as the caption
-      try { await navigator.share({ files, text, title: `ZEYOV Studio design ${WA.id}` }); delete btn.dataset.ready; }
-      catch (e) {
-        if (e && e.name === 'AbortError') return;
-        try { await navigator.share({ files, text }); } catch (e2) { if (e2 && e2.name !== 'AbortError') toast('Could not open the share menu. Please try again.'); }
+    const win = isMobile() ? null : window.open('', '_blank');
+    btn.classList.add('is-loading'); btn.disabled = true;
+    let link = '';
+    try {
+      const files = WA.files || await WA.building;
+      if (files && files.length && CFG.share_api) {
+        if (WA.link && WA.linkSig === WA.sig) link = WA.link;
+        else {
+          const fd = new FormData(); fd.append('id', WA.id); files.forEach((f) => fd.append('files', f, f.name));
+          const r = await fetch(CFG.share_api.replace(/\/$/, '') + '/api/design', { method: 'POST', body: fd });
+          const j = await r.json(); if (j && j.url) { link = j.url; WA.link = link; WA.linkSig = WA.sig; }
+        }
       }
-      return;
-    }
-    // computer: open the ZEYOV chat with every detail and save the images in the same tap
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + '\n\nDesign images: ' + files.map((f) => f.name).join(', '))}`, '_blank', 'noopener');
-    for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 250)); }
-    toast('WhatsApp opened with your details. Your 4 design images are saved: attach them in the chat with 📎.');
+    } catch (e) { link = ''; }
+    finally { btn.classList.remove('is-loading'); btn.disabled = false; }
+    const text = waText(WA.id || ('ZS-' + Date.now().toString(36).toUpperCase().slice(-6))) + (link
+      ? `\n\nDesign images (T-shirt front & back + design files):\n${link}`
+      : '\n\n(My design images could not be attached automatically. I will send them in this chat.)');
+    const url = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+    if (win && !win.closed) win.location.href = url; else window.location.href = url;
+    if (!link) toast('WhatsApp opened with your details. Please attach your design images in the chat.');
   }
 
   /* ---------- events ---------- */

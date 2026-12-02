@@ -26,6 +26,7 @@
     ],
     "photos": { {%- for blk in section.blocks -%}{%- if blk.settings.front != blank or blk.settings.back != blank -%}{{ blk.settings.style | append: '|' | append: blk.settings.color | json }}: { "front": {% if blk.settings.front != blank %}{{ blk.settings.front | image_url: width: 1200 | json }}{% else %}null{% endif %}, "back": {% if blk.settings.back != blank %}{{ blk.settings.back | image_url: width: 1200 | json }}{% else %}null{% endif %}, "z": {{ blk.settings.zoom | default: 100 }}, "x": {{ blk.settings.move_x | default: 0 }}, "y": {{ blk.settings.move_y | default: 0 }} },{%- endif -%}{%- endfor -%}"_": null },
     "whatsapp": {{ settings.whatsapp_number | default: "" | json }},
+    "share_api": "https://zeyov-studio-share.shijo96john.workers.dev",
     "tryon": { "on": {{ section.settings.tryon_on | json }}, "endpoint": {{ section.settings.tryon_endpoint | json }} },
     "print_prices": { "Logo DTF": 49, "A6 DTF": 69, "A5 DTF": 99, "A4 DTF": 149, "A3 DTF": 199, "A2 DTF": 289, "Embroidery up to 4 in": 149, "Embroidery up to 7 in": 249, "Embroidery up to 10 in": 349 },
     "studio": {%- if sp != blank and sp.variants.size > 0 -%}{
@@ -180,8 +181,7 @@
           <textarea id="ZsNote" class="input" rows="2" data-wa-note placeholder="e.g. needed by 20 Dec, bulk for a team, colour match…"></textarea>
           <button type="button" class="btn btn--block sp-cta sp-wa__btn" data-wa-send>{% render 'icon', name: 'whatsapp' %} Send design on WhatsApp</button>
           <p class="sp-note zs-hint" data-wa-hint></p>
-          <p class="sp-note sp-wa__how" data-wa-how>One tap sends your details and design images together. In the share menu pick <b>WhatsApp</b>, then the <b>ZEYOV</b> chat.</p>
-          <p class="sp-note sp-wa__first">First time messaging us? <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ 'Hi ZEYOV' | url_encode }}" target="_blank" rel="noopener">Say hi on WhatsApp</a> first, so ZEYOV shows in your share list.</p>
+          <p class="sp-note sp-wa__how" data-wa-how>One tap opens WhatsApp chat with ZEYOV with all your details and a link to your design images (T-shirt front &amp; back + design files). Just press send.</p>
         </div>
         <button type="button" class="zs-reset" data-reset>Start a new design</button>
       </section>
