@@ -180,12 +180,8 @@
           <textarea id="ZsNote" class="input" rows="2" data-wa-note placeholder="e.g. needed by 20 Dec, bulk for a team, colour match…"></textarea>
           <button type="button" class="btn btn--block sp-cta sp-wa__btn" data-wa-send>{% render 'icon', name: 'whatsapp' %} Send design on WhatsApp</button>
           <p class="sp-note zs-hint" data-wa-hint></p>
-          <div class="sp-wa__step2" data-wa-step2 hidden>
-            <b>Step 2 · Send your design images</b>
-            <p>WhatsApp has opened with all your details. Now send the design images to the same chat so we can print exactly what you made.</p>
-            <button type="button" class="btn btn--block btn--dark" data-wa-share>Share design images</button>
-            <p class="sp-note" data-wa-share-hint></p>
-          </div>
+          <p class="sp-note sp-wa__how" data-wa-how>One tap sends your details and design images together. In the share menu pick <b>WhatsApp</b>, then the <b>ZEYOV</b> chat.</p>
+          <p class="sp-note sp-wa__first">First time messaging us? <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ 'Hi ZEYOV' | url_encode }}" target="_blank" rel="noopener">Say hi on WhatsApp</a> first, so ZEYOV shows in your share list.</p>
         </div>
         <button type="button" class="zs-reset" data-reset>Start a new design</button>
       </section>

@@ -533,6 +533,7 @@
     }).join('') || '<p class="muted zs-empty">Add a design to choose DTF print or embroidery.</p>';
     const hint = !st.layers.length ? 'Add an image or text to your tee first.' : !q ? 'Choose at least 1 piece.' : ['front', 'back'].some((s2) => (printClass(s2) || {}).over) ? 'Embroidery is max 10 × 10 in. Make the design smaller or choose DTF.' : '';
     const send = $('[data-wa-send]'); if (send) send.disabled = !!hint;
+    waSoon();
     const h = $('[data-wa-hint]'); if (h) h.textContent = hint;
     $$('[data-qty-size]').forEach((i) => { if (document.activeElement !== i) i.value = st.qty[i.dataset.qtySize]; i.closest('.zs-size').classList.toggle('is-on', st.qty[i.dataset.qtySize] > 0); });
   }
@@ -689,7 +690,7 @@
   function resetDesign(confirmFirst) {
     if (confirmFirst && st.layers.length && !resetDesign.armed) { resetDesign.armed = true; toast('Tap “Start a new design” again to clear everything.'); setTimeout(() => { resetDesign.armed = false; }, 3000); return; }
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-    resetDesign.armed = false; st.layers = []; st.files = {}; st.sel = null; st.qty = { XS: 0, S: 0, M: 1, L: 0, XL: 0, XXL: 0 }; hist.past = []; hist.future = []; { const dn = $('[data-done]'); if (dn) dn.hidden = true; } { const s2 = $('[data-wa-step2]'); if (s2) s2.hidden = true; } syncUndo(); renderAll();
+    resetDesign.armed = false; st.layers = []; st.files = {}; st.sel = null; st.qty = { XS: 0, S: 0, M: 1, L: 0, XL: 0, XXL: 0 }; hist.past = []; hist.future = []; { const dn = $('[data-done]'); if (dn) dn.hidden = true; } syncUndo(); renderAll();
   }
 
 
@@ -772,6 +773,7 @@
   const STEPS = ['product', 'design', 'order'];
   function go(step, scroll) {
     PRO.step = step;
+    if (step === 'order') waSoon();
     $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== step; });
     $$('.sp-steps [data-go]').forEach((b) => { const on = b.dataset.go === step; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); b.classList.toggle('is-done', STEPS.indexOf(b.dataset.go) < STEPS.indexOf(step)); });
     syncSticky();
@@ -950,24 +952,40 @@
     });
   }
 
-  /* ---------- WhatsApp enquiry ---------- */
-  const WA = { id: null, files: null };
+  /* ---------- WhatsApp enquiry: one tap sends the details + 4 images together ---------- */
+  const WA = { sig: '', files: null, building: null };
+  const waSig = () => JSON.stringify([st.layers, st.color, base().name]);
+  // the design itself for one side: the customer's own upload when it is a single image, else the design as it will print
+  async function designFile(side, id) {
+    const ls = sideLayers(side); if (!ls.length) return null;
+    if (ls.length === 1 && ls[0].type === 'image') {
+      const l = ls[0]; let f = st.files[l.src];
+      if (!f && st.assets[l.src]) { const b = await (await fetch(st.assets[l.src])).blob(); f = new File([b], 'design.png', { type: b.type || 'image/png' }); }
+      if (f) { const ext = ((f.type || '').split('/')[1] || 'png').replace('svg+xml', 'svg').replace('jpeg', 'jpg'); return new File([f], `${id}-${side}-design.${ext}`, { type: f.type || 'image/png' }); }
+    }
+    const b = sideBox(side); if (!b) return null;
+    const ppi = Math.min(300, Math.floor(2400 / Math.max(b.w, b.h)));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.w * ppi)); c.height = Math.max(1, Math.round(b.h * ppi));
+    await drawLayers(c.getContext('2d'), side, ppi, -b.x0 * ppi, -b.y0 * ppi);
+    return new File([await toBlob(c)], `${id}-${side}-design.png`, { type: 'image/png' });
+  }
   async function buildFiles(id) {
     const out = [];
-    out.push(new File([await toBlob(await sheetCanvas(id), 'image/jpeg', 0.9)], `${id}-design-front-back.jpg`, { type: 'image/jpeg' }));
     for (const side of ['front', 'back']) {
       if (!sideLayers(side).length) continue;
-      const S = side === 'front' ? 'front' : 'back';
-      out.push(new File([await toBlob(await mockupCanvas(side), 'image/jpeg', 0.9)], `${id}-${S}-mockup.jpg`, { type: 'image/jpeg' }));
-      const pf = await printCanvas(side); out.push(new File([await toBlob(pf.c)], `${id}-${S}-print-${pf.ppi}dpi.png`, { type: 'image/png' }));
-      for (const [k, l] of sideLayers(side).filter((x) => x.type === 'image').entries()) {
-        let f = st.files[l.src];
-        if (!f && st.assets[l.src]) { const b = await (await fetch(st.assets[l.src])).blob(); f = new File([b], l.name || `artwork-${k + 1}.png`, { type: b.type || 'image/png' }); }
-        if (f) out.push(new File([f], `${id}-${S}-original-${k + 1}-${(l.name || 'artwork').replace(/[^\w.-]+/g, '_')}`, { type: f.type }));
-      }
+      out.push(new File([await toBlob(await mockupCanvas(side), 'image/jpeg', 0.9)], `${id}-${side}-tshirt.jpg`, { type: 'image/jpeg' }));
     }
+    for (const side of ['front', 'back']) { const f = await designFile(side, id); if (f) out.push(f); }
     return out;
   }
+  // get the images ready in the background on the last step, so the tap can share them straight away
+  function waPrepare() {
+    if (PRO.step !== 'order' || !st.layers.length) return;
+    const sig = waSig(); if (WA.sig === sig && (WA.files || WA.building)) return;
+    WA.sig = sig; WA.files = null; WA.id = 'ZS-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const run = WA.building = buildFiles(WA.id).then((f) => { if (WA.building === run) { WA.files = f; WA.building = null; } return f; }).catch(() => { if (WA.building === run) WA.building = null; return null; });
+  }
+  let waTimer; const waSoon = () => { clearTimeout(waTimer); waTimer = setTimeout(waPrepare, 600); };
   function waText(id) {
     const q = totalQty(); const sizes = SIZES.filter((x) => st.qty[x] > 0).map((x) => `${x}×${st.qty[x]}`).join(', ');
     const lines = ['Hi ZEYOV! I designed a custom T-shirt in Zeyov Studio and would like a quote. 👕', '', `Design ID: ${id}`, `T-shirt: ${base().name} · ${base().spec}`, `Colour: ${st.color}`, `Sizes: ${sizes} (${q} pc${q === 1 ? '' : 's'})`];
@@ -983,43 +1001,41 @@
     const name = (($('[data-wa-name]') || {}).value || '').trim(); const note = (($('[data-wa-note]') || {}).value || '').trim();
     if (name) lines.push(`Name: ${name}`);
     if (note) lines.push(`Note: ${note}`);
-    lines.push('', 'I will send my design images in this chat now.');
+    lines.push('', 'Design images attached: T-shirt front & back with the design, and the design files.');
     return lines.join('\n');
   }
   async function waSend(btn) {
     if (btn.disabled) return;
     const num = String(CFG.whatsapp || '').replace(/\D/g, '');
     if (!num) { toast('WhatsApp is not set up yet. Please contact us.'); return; }
-    WA.id = 'ZS-' + Date.now().toString(36).toUpperCase().slice(-6); WA.files = null;
-    const url = `https://wa.me/${num}?text=${encodeURIComponent(waText(WA.id))}`;
-    window.open(url, '_blank', 'noopener');
-    $('[data-wa-step2]').hidden = false; $('[data-wa-step2]').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const sh = $('[data-wa-share]');
-    const canShare = !!(navigator.canShare && navigator.share);
-    sh.textContent = canShare ? 'Share design images to WhatsApp' : 'Download design images';
-    $('[data-wa-share-hint]').textContent = canShare ? 'Pick WhatsApp, then the ZEYOV chat.' : 'On a computer: download the images, then attach them in the ZEYOV WhatsApp chat (📎).';
-    try { WA.files = await buildFiles(WA.id); } catch (e) { WA.files = null; }
-  }
-  async function waShare(btn) {
-    btn.classList.add('is-loading'); btn.disabled = true;
-    try {
-      if (!WA.files) WA.files = await buildFiles(WA.id || ('ZS-' + Date.now().toString(36).toUpperCase().slice(-6)));
-      const files = WA.files;
-      if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
-        await navigator.share({ files, text: `ZEYOV Studio design ${WA.id}` });
-      } else {
-        for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 300)); }
-        toast('Images downloaded. Attach them in the ZEYOV WhatsApp chat.');
+    if (WA.sig !== waSig() || (!WA.files && !WA.building)) { WA.sig = ''; waPrepare(); }
+    const canFiles = !!(navigator.share && navigator.canShare);
+    if (!WA.files) {
+      btn.classList.add('is-loading'); btn.disabled = true;
+      try { await WA.building; } finally { btn.classList.remove('is-loading'); btn.disabled = false; }
+      if (!WA.files) { toast('Could not prepare your design images. Please try again.'); return; }
+      if (canFiles) { btn.dataset.ready = '1'; toast('Your design is ready. Tap “Send design on WhatsApp” again.'); return; }
+    }
+    const files = WA.files; const text = waText(WA.id);
+    if (canFiles && navigator.canShare({ files })) {
+      // phone: one share sends the images with all the details as the caption
+      try { await navigator.share({ files, text, title: `ZEYOV Studio design ${WA.id}` }); delete btn.dataset.ready; }
+      catch (e) {
+        if (e && e.name === 'AbortError') return;
+        try { await navigator.share({ files, text }); } catch (e2) { if (e2 && e2.name !== 'AbortError') toast('Could not open the share menu. Please try again.'); }
       }
-    } catch (e) { if (e && e.name !== 'AbortError') toast('Could not share the images. Please try again.'); }
-    finally { btn.classList.remove('is-loading'); btn.disabled = false; }
+      return;
+    }
+    // computer: open the ZEYOV chat with every detail and save the images in the same tap
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + '\n\nDesign images: ' + files.map((f) => f.name).join(', '))}`, '_blank', 'noopener');
+    for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 250)); }
+    toast('WhatsApp opened with your details. Your 4 design images are saved: attach them in the chat with 📎.');
   }
 
   /* ---------- events ---------- */
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button, summary'); if (!t) return;
     if (t.hasAttribute('data-wa-send')) { waSend(t); return; }
-    if (t.hasAttribute('data-wa-share')) { waShare(t); return; }
     const d = t.dataset;
     if (d.go) go(d.go, true);
     else if (d.mode) setMode(d.mode);
