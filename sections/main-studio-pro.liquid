@@ -93,12 +93,13 @@
       </div>
 
       <div class="sp-place" data-place hidden>
-        <span>Place:</span>
-        <button type="button" data-place-preset="Left chest">Left chest</button>
-        <button type="button" data-place-preset="Centre chest">Centre chest</button>
-        <button type="button" data-place-preset="A4">Medium</button>
-        <button type="button" data-place-preset="Full front · A3">Large</button>
-        <button type="button" data-place-preset="Max · A2">Full</button>
+        <div class="sp-place__row" role="group" aria-label="Print size">
+          {%- assign pl = 'Left chest,Centre chest,A6,A5,A4,A3,A2' | split: ',' -%}
+          {%- for it in pl -%}
+          <button type="button" data-place-preset="{{ it }}" aria-pressed="false">{{ it }}</button>
+          {%- endfor -%}
+        </div>
+        <p class="sp-place__now" data-place-now></p>
       </div>
 
       <div class="sp-under">

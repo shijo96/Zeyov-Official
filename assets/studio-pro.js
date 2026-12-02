@@ -31,16 +31,19 @@
     Hollow: { font: 'Anton', fill: '#111111', outline: '#111111', outlineOnly: true, curve: 0, spacing: 2 }
   };
   // Print areas on the 800 x 1000 mockup (px) and their size in inches (size M).
-  const PX_PER_IN = 20.3;
+  // pixels per inch on the 800x1000 stage, measured from the real tee photos (body width vs real chest of size M)
+  const PPI_FIT = { oversized: 23, regular: 25 };
+  const ppi = () => PPI_FIT[(CFG.bases.find((b) => b.key === st.base) || {}).fit] || 23;
   // print area sized like the reference: ~88% of the torso width, from below the collar to near the hem
   const AREA = {
-    oversized: { front: { x: 190, y: 225, w: 420, h: 630 }, back: { x: 190, y: 185, w: 420, h: 670 } },
-    regular: { front: { x: 194, y: 220, w: 412, h: 630 }, back: { x: 194, y: 180, w: 412, h: 670 } }
+    oversized: { front: { x: 210, y: 225, w: 380, h: 538 }, back: { x: 210, y: 190, w: 380, h: 538 } },
+    regular: { front: { x: 194, y: 225, w: 412, h: 585 }, back: { x: 194, y: 190, w: 412, h: 585 } }
   };
   const PRESETS = [
-    ['Left chest', { w: 3.5, x: 0.68, y: 0.12 }], ['Centre chest', { w: 4, x: 0.5, y: 0.12 }],
-    ['A6', { w: 4.1 }], ['A5', { w: 5.8 }], ['A4', { w: 8.3 }], ['Full front · A3', { w: 11.7 }], ['Max · A2', { w: 99 }]
+    ['Left chest', { box: [3.5, 3.5], x: 0.7, y: 0.1 }], ['Centre chest', { box: [4, 4], x: 0.5, y: 0.1 }],
+    ['A6', { box: [4.1, 5.8] }], ['A5', { box: [5.8, 8.3] }], ['A4', { box: [8.3, 11.7] }], ['A3', { box: [11.7, 16.5] }], ['A2', { box: [16.5, 23.4] }]
   ];
+  const presetPrice = (n) => { const k = /chest/.test(n) ? 'Logo DTF' : n + ' DTF'; return (CFG.print_prices || {})[k]; };
   const PAPER = [['Logo', 3.5, 3.5], ['A6', 4.1, 5.8], ['A5', 5.8, 8.3], ['A4', 8.3, 11.7], ['A3', 11.7, 16.5], ['A2', 16.5, 23.4]];
 
   /* ---------- state ---------- */
@@ -59,7 +62,7 @@
 
   const base = () => CFG.bases.find((b) => b.key === st.base);
   const area = (side = st.side) => AREA[base().fit][side];
-  const areaIn = (side = st.side) => ({ w: area(side).w / PX_PER_IN, h: area(side).h / PX_PER_IN });
+  const areaIn = (side = st.side) => ({ w: area(side).w / ppi(), h: area(side).h / ppi() });
   const sel = () => st.layers.find((l) => l.id === st.sel);
   const sideLayers = (side = st.side) => st.layers.filter((l) => l.side === side);
   const PHOTOS = CFG.photos || {};
@@ -149,8 +152,8 @@
   }
   function layerBox(l) {
     const a = area(l.side); const s = scale();
-    const w = l.w * PX_PER_IN * s; const h = w * (l.aspect || 1);
-    return { cx: (a.x + l.x * PX_PER_IN) * s, cy: (a.y + l.y * PX_PER_IN) * s, w, h };
+    const w = l.w * ppi() * s; const h = w * (l.aspect || 1);
+    return { cx: (a.x + l.x * ppi()) * s, cy: (a.y + l.y * ppi()) * s, w, h };
   }
   function renderStage() {
     mock.src = mockSrc(); mock.style.transform = fitCSS(base().handle, st.color);
@@ -178,8 +181,8 @@
       t.querySelector('img').src = mockSrc(side); t.querySelector('img').style.transform = fitCSS(base().handle, st.color);
       t.querySelector('.zs-thumb__layers').innerHTML = sideLayers(side).map((l) => {
         const a = AREA[base().fit][side];
-        const w = (l.w * PX_PER_IN) / 8; const h = w * (l.aspect || 1);
-        return `<img src="${(l.type === 'image' ? st.assets[l.src] : st.assets[l.id]) || ''}" alt="" style="left:${(a.x + l.x * PX_PER_IN) / 8}%;top:${(a.y + l.y * PX_PER_IN) / 10}%;width:${w}%;transform:translate(-50%,-50%) rotate(${l.rot}deg) scaleX(${l.flip ? -1 : 1})">`;
+        const w = (l.w * ppi()) / 8; const h = w * (l.aspect || 1);
+        return `<img src="${(l.type === 'image' ? st.assets[l.src] : st.assets[l.id]) || ''}" alt="" style="left:${(a.x + l.x * ppi()) / 8}%;top:${(a.y + l.y * ppi()) / 10}%;width:${w}%;transform:translate(-50%,-50%) rotate(${l.rot}deg) scaleX(${l.flip ? -1 : 1})">`;
       }).join('');
       void 0;
     });
@@ -203,8 +206,8 @@
     const { l } = drag; const s = scale(); const ai = areaIn(l.side);
     if (!drag.moved) { commit(); drag.moved = true; }
     if (drag.h === 'move') {
-      l.x = clamp(drag.x + (e.clientX - drag.sx) / s / PX_PER_IN, 0, ai.w);
-      l.y = clamp(drag.y + (e.clientY - drag.sy) / s / PX_PER_IN, 0, ai.h);
+      l.x = clamp(drag.x + (e.clientX - drag.sx) / s / ppi(), 0, ai.w);
+      l.y = clamp(drag.y + (e.clientY - drag.sy) / s / ppi(), 0, ai.h);
       // snap to centre line
       if (Math.abs(l.x - ai.w / 2) < 0.25) l.x = ai.w / 2;
     } else if (drag.h === 'rot') {
@@ -297,7 +300,7 @@
       <div class="zs-range"><span>Curve</span><small>${l.curve ? (l.curve > 0 ? 'Arch ' : 'Smile ') + Math.abs(l.curve) : 'Straight'}</small><input type="range" min="-100" max="100" value="${l.curve}" data-curve aria-label="Curve"></div>
       <div class="zs-range"><span>Letter spacing</span><small>${l.spacing}</small><input type="range" min="-2" max="20" value="${l.spacing}" data-spacing aria-label="Letter spacing"></div>`;
     }
-    html += `<div class="zs-chips">${PRESETS.map(([n]) => `<button type="button" data-preset="${n}">${n}</button>`).join('')}</div>
+    html += `<p class="zs-lbl">Print size <small>(real size on the tee)</small></p><div class="zs-chips sp-sizechips">${PRESETS.map(([n]) => `<button type="button" data-preset="${n}" class="${presetOn(l, n) ? 'is-on' : ''}" aria-pressed="${presetOn(l, n)}">${n}${presetPrice(n) ? ` <small>₹${presetPrice(n)}</small>` : ''}</button>`).join('')}</div>
       <div class="zs-range"><span>Size</span><small data-size-out>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</small><input type="range" min="0.8" max="${fmt(maxW)}" step="0.1" value="${l.w}" data-w aria-label="Size"></div>
       <div class="zs-range"><span>Rotate</span><small data-rot-out>${Math.round(l.rot)}°</small><input type="range" min="-180" max="180" value="${l.rot}" data-rot aria-label="Rotate"></div>
       <div class="zs-chips"><button type="button" data-act="centre">Centre</button><button type="button" data-act="flip">Flip</button><button type="button" data-act="fit">Fit area</button><button type="button" data-act="dup">Duplicate</button><button type="button" data-act="copy">Copy to ${l.side === 'front' ? 'back' : 'front'}</button><button type="button" data-act="del" class="zs-danger">✕ Delete</button></div>
@@ -356,9 +359,14 @@
     else if (d.preset) applyPreset(l, d.preset);
     else if (d.act) action(l, d.act);
   });
+  function presetW(l, name) {
+    const p = PRESETS.find((x) => x[0] === name)[1]; const a = l.aspect || 1; const [bw, bh] = p.box;
+    return clampW(l, Math.max(Math.min(bw, bh / a), Math.min(bh, bw / a)) - 0.02);
+  }
+  const presetOn = (l, n) => !!l && l.preset === n && Math.abs(l.w - presetW(l, n)) < 0.05;
   function applyPreset(l, name) {
     commit(); const p = PRESETS.find((x) => x[0] === name)[1]; const ai = areaIn(l.side);
-    l.w = clampW(l, p.w); const h = l.w * (l.aspect || 1);
+    l.w = presetW(l, name); l.preset = name; const h = l.w * (l.aspect || 1);
     l.x = p.x != null ? ai.w * p.x : ai.w / 2;
     l.y = p.y != null ? Math.max(h / 2, ai.h * p.y) : Math.max(h / 2 + 0.5, Math.min(ai.h / 2, h / 2 + 1.5));
     renderAll();
@@ -543,7 +551,7 @@
     { g.fillStyle = '#F1E8DB'; g.fillRect(0, 0, 800, 1000); const im = await loadImg(mockSrc(side)); const f = photoFit(base().handle, st.color); const sc = Math.max(800 / im.naturalWidth, 1000 / im.naturalHeight) * f.z; const w = im.naturalWidth * sc; const h = im.naturalHeight * sc; g.drawImage(im, (800 - w) / 2 + f.x * 8, (1000 - h) / 2 + f.y * 10, w, h); }
     const a = AREA[base().fit][side];
     g.save(); g.beginPath(); g.rect(a.x, a.y, a.w, a.h); g.clip();
-    await drawLayers(g, side, PX_PER_IN, a.x, a.y); g.restore();
+    await drawLayers(g, side, ppi(), a.x, a.y); g.restore();
     if (shaded && sideLayers(side).length) await shadeCanvas(g, side, a);
     return c;
   }
@@ -677,7 +685,7 @@
       sg.filter = `grayscale(1) brightness(${s.b}) contrast(1.3)`;
       sg.drawImage(im, (800 - w) / 2 + f.x * 8, (1000 - h) / 2 + f.y * 10, w, h); sg.filter = 'none';
       const M = document.createElement('canvas'); M.width = 800; M.height = 1000; const mg = M.getContext('2d');
-      mg.beginPath(); mg.rect(a.x, a.y, a.w, a.h); mg.clip(); await drawLayers(mg, side, PX_PER_IN, a.x, a.y);
+      mg.beginPath(); mg.rect(a.x, a.y, a.w, a.h); mg.clip(); await drawLayers(mg, side, ppi(), a.x, a.y);
       sg.globalCompositeOperation = 'destination-in'; sg.drawImage(M, 0, 0);
       g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = Math.max(s.o, 0.75); g.drawImage(S, 0, 0); g.restore();
     } catch (e) { /* shading is optional */ }
@@ -690,6 +698,14 @@
     if (place) {
       place.hidden = !sel() || PRO.mode !== 'edit';
       const lc = $('[data-place-preset="Left chest"]', place); if (lc) lc.hidden = st.side !== 'front';
+      const l = sel();
+      $$('[data-place-preset]', place).forEach((b) => {
+        const n = b.dataset.placePreset; const on = presetOn(l, n); const pr = presetPrice(n);
+        b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+        if (!b.dataset.lbl) { b.dataset.lbl = n; b.innerHTML = `${n}${pr ? `<small>₹${pr}</small>` : ''}`; }
+      });
+      const now = $('[data-place-now]', place); const pc = printClass(st.side);
+      if (now && l) now.innerHTML = `This design: <b>${fmt(l.w)} × ${fmt(l.w * (l.aspect || 1))} in</b>${pc ? ` · ${st.side === 'front' ? 'Front' : 'Back'} print: <b>${esc(pc.label)}</b> ₹${(CFG.print_prices || {})[pc.name] || ''}` : ''}`;
     }
     applyShadeEl();
     scheduleSave();
