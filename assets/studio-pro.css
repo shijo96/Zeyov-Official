@@ -155,3 +155,16 @@
 .sp-sizechips button.is-on{background: var(--ink) !important;color: #fff !important;border-color: var(--ink) !important}
 .sp-sizechips button.is-on small{color: var(--gold)}
 .zs-lbl small{font-weight: 500;color: #8a7f70}
+
+/* ===== Fit the T-shirt canvas to one screen (print scale is relative, so sizes/prices are unchanged) ===== */
+.sp-stage,.sp-3d{width: min(100%, max(300px, calc((100svh - 300px) * .8)));margin-inline: auto}
+.sp-place,.sp-under{width: min(100%, max(300px, calc((100svh - 300px) * .8)));margin-inline: auto}
+@media (min-width: 990px){
+  .sp-grid{grid-template-columns: minmax(0,1fr) minmax(380px,1fr)}
+  .sp-top{margin-bottom: 10px}
+  .sp-top h1{font-size: clamp(24px,2.4vw,32px)}
+  .sp-bar{width: min(100%, max(420px, calc((100svh - 300px) * .8)));margin-inline: auto}
+}
+@media (max-width: 989px){
+  .sp-stage,.sp-3d,.sp-place,.sp-under{width: min(100%, calc(62svh * .8))}
+}
