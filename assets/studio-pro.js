@@ -36,8 +36,8 @@
   const ppi = () => PPI_FIT[(CFG.bases.find((b) => b.key === st.base) || {}).fit] || 23;
   // print area sized like the reference: ~88% of the torso width, from below the collar to near the hem
   const AREA = {
-    oversized: { front: { x: 210, y: 225, w: 380, h: 538 }, back: { x: 210, y: 190, w: 380, h: 538 } },
-    regular: { front: { x: 194, y: 225, w: 412, h: 585 }, back: { x: 194, y: 190, w: 412, h: 585 } }
+    oversized: { front: { x: 200, y: 210, w: 400, h: 650 }, back: { x: 200, y: 180, w: 400, h: 680 } },
+    regular: { front: { x: 200, y: 210, w: 400, h: 650 }, back: { x: 200, y: 180, w: 400, h: 680 } }
   };
   const PRESETS = [
     ['Left chest', { box: [3.5, 3.5], x: 0.7, y: 0.1 }], ['Centre chest', { box: [4, 4], x: 0.5, y: 0.1 }],
