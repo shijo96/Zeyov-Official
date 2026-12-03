@@ -222,13 +222,13 @@
         "type": "text",
         "id": "contact_phone",
         "label": "Phone (with +91)",
-        "default": "+91 94478 73029"
+        "default": "+91 70121 28881"
       },
       {
         "type": "text",
         "id": "whatsapp_number",
         "label": "WhatsApp number (country code + number, no +)",
-        "default": "919447873029"
+        "default": "917012128881"
       },
       {
         "type": "text",
