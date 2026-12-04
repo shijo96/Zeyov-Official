@@ -157,7 +157,8 @@
               {%- elsif li.image -%}{{ li.image | image_url: width: 180 | image_tag: alt: li.title, loading: 'lazy' }}{%- else -%}<img src="{{ 'oversized-tee-250-gsm-french-terry-black.webp' | asset_url }}" alt="">{%- endif -%}
               <div class="olist__t">
                 <b>{{ li.product.title | default: li.title }}</b>
-                <small>{% unless li.variant.title == 'Default Title' %}Size {{ li.variant.title }} · {% endunless %}Qty {{ li.quantity }}</small>
+                {%- assign nsz = 0 -%}{%- for o in li.options_with_values -%}{%- assign _n = o.name | downcase -%}{%- if _n contains 'size' -%}{%- assign nsz = nsz | plus: 1 -%}{%- endif -%}{%- endfor -%}
+                <small>{% if nsz > 1 %}{% for o in li.options_with_values %}{{ o.name }}: {{ o.value }} · {% endfor %}{% elsif li.variant.title != 'Default Title' %}Size {{ li.variant.title }} · {% endif %}Qty {{ li.quantity }}</small>
                 {%- if li.properties['Design ID'] != blank -%}
                   <div class="odesign">
                     <p class="odesign__h">Your design · {{ li.properties['Design ID'] }}</p>

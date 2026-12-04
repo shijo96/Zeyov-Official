@@ -188,7 +188,7 @@
     if (isStudio) it = Object.assign({}, it, { url: '/pages/studio' });
     let deal = '';
     if (g && g.pct && it.original_line_price > it.final_line_price) deal = `<span class="line__deal">Bundle of ${g.qty}: extra ${g.pct}% off</span>`;
-    let variant = isStudio && it.options_with_values ? `<span class="line__variant">${[pr0('Size') && 'Size ' + pr0('Size'), pr0('Colour'), it.options_with_values[0] && it.options_with_values[0].value].filter(Boolean).map(esc).join(' · ')}</span>` : it.variant_title && it.variant_title !== 'Default Title' ? `<span class="line__variant">${esc(it.variant_title)}</span>` : '';
+    let variant = isStudio && it.options_with_values ? `<span class="line__variant">${[pr0('Size') && 'Size ' + pr0('Size'), pr0('Colour'), it.options_with_values[0] && it.options_with_values[0].value].filter(Boolean).map(esc).join(' · ')}</span>` : it.options_with_values && it.options_with_values.filter((o) => /size/i.test(o.name)).length > 1 ? `<span class="line__variant">${it.options_with_values.map((o) => `${esc(o.name)}: ${esc(o.value)}`).join(' · ')}</span>` : it.variant_title && it.variant_title !== 'Default Title' ? `<span class="line__variant">${esc(it.variant_title)}</span>` : '';
     const pr = it.properties || {};
     if (pr['Design ID']) {
       const keep = ['Design ID', 'T-shirt', 'Front print', 'Back print'];
@@ -299,6 +299,7 @@
   async function openQuickAdd(handle) {
     let p;
     try { p = await fetchProduct(handle); } catch (e) { window.location = url(`products/${handle}`); return; }
+    if (p.options.filter((o) => /size/i.test(o.name)).length > 1) { window.location = p.url || url(`products/${handle}`); return; }
     if (!qaEl) {
       qaEl = document.createElement('div');
       qaEl.className = 'modal'; qaEl.id = 'QuickAdd'; qaEl.hidden = true;
@@ -411,15 +412,22 @@
     let current = p.variants.find((v) => String(v.id) === params.get('variant')) || p.variants.find((v) => v.available) || p.variants[0];
     const sel = current.options.slice();
     // No size is pre-selected: the shopper picks one (unless the link names a variant)
-    const sizeIdx = Number(rootEl.dataset.sizeIndex);
-    const sizeCount = sizeIdx > -1 ? new Set(p.variants.map((v) => v.options[sizeIdx])).size : 0;
-    if (sizeCount > 1 && !params.get('variant')) sel[sizeIdx] = null;
-    const needSize = () => sizeIdx > -1 && sel[sizeIdx] == null;
+    // couple combo: several size options (e.g. Men's Size + Women's Size), each one must be picked
+    const sizeIdxs = String(rootEl.dataset.sizeIndexes || rootEl.dataset.sizeIndex || '').split(',').filter((x) => x !== '' && Number(x) > -1).map(Number);
+    if (!params.get('variant')) sizeIdxs.forEach((si) => { if (new Set(p.variants.map((v) => v.options[si])).size > 1) sel[si] = null; });
+    const isCombo = rootEl.hasAttribute('data-combo') || sizeIdxs.length > 1;
+    const missingSize = () => sizeIdxs.find((si) => sel[si] == null);
+    const needSize = () => missingSize() !== undefined;
     const askSize = () => {
-      toast('Please select your size');
-      const box = rootEl.querySelector('.sizes');
+      const si = missingSize();
+      toast(sizeIdxs.length > 1 ? `Please select the ${p.options[si] || 'size'}` : 'Please select your size');
+      const btn = rootEl.querySelector(`.sizes [data-opt="${si}"]`);
+      const box = btn ? btn.closest('.sizes') : rootEl.querySelector('.sizes');
       if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.classList.remove('needs-pick'); void box.offsetWidth; box.classList.add('needs-pick'); }
     };
+    // the size per person goes on the order line, so packing can't mix them up
+    const comboProps = () => { if (!isCombo) return null; const o = {}; sizeIdxs.forEach((si) => { o[p.options[si] || `Size ${si + 1}`] = sel[si]; }); return o; };
+    const comboText = () => sizeIdxs.map((si) => `${p.options[si]}: ${sel[si]}`).join(', ');
 
     function slideTo(i, smooth = true) { if (track) track.scrollTo({ left: track.clientWidth * i, behavior: smooth ? 'smooth' : 'auto' }); }
     if (track) {
@@ -500,14 +508,18 @@
       e.preventDefault();
       if (needSize()) return askSize();
       if (!current) return toast('Pick a size and colour');
-      const ok = await addToCart(current.id, qtyInput.value, atc, current.pre ? { 'Pre-booking': 'Yes – ships when back in stock' } : null);
+      const props = Object.assign({}, comboProps() || {}, current.pre ? { 'Pre-booking': 'Yes – ships when back in stock' } : {});
+      const ok = await addToCart(current.id, qtyInput.value, atc, Object.keys(props).length ? props : null);
       if (ok) { openPanel($('#CartDrawer')); }
     });
     // Buy now checks out only this product (cart permalink), the rest of the cart stays untouched
     buyNow && buyNow.addEventListener('click', () => {
       if (needSize()) return askSize();
       if (!current) return toast('Pick a size and colour');
-      buyNowCheckout(current.id, qtyInput.value, buyNow, current.pre ? `Pre-booking: ${p.title} (${sel.filter((s2) => s2 !== 'Default Title').join(' / ')})` : '');
+      const notes = [];
+      if (current.pre) notes.push(`Pre-booking: ${p.title} (${sel.filter((s2) => s2 !== 'Default Title').join(' / ')})`);
+      if (isCombo) notes.push(`Couple combo: ${p.title} – ${comboText()}`);
+      buyNowCheckout(current.id, qtyInput.value, buyNow, notes.join(' | '));
     });
     // Pre-booking for sold-out sizes: pay an advance, or send a request without payment
     const pbox = rootEl.querySelector('[data-prebook]');

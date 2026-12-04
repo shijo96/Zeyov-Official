@@ -11,7 +11,7 @@
               <a class="line__img" href="{{ item.url }}">{{ item.image | image_url: width: 240 | image_tag: alt: item.product.title }}</a>
               <div class="line__body">
                 <div class="line__top"><a class="line__title" href="{{ item.url }}">{{ item.product.title }}</a><b>{{ item.final_line_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</b></div>
-                {%- unless item.product.has_only_default_variant -%}<span class="line__variant">{{ item.variant.title }}</span>{%- endunless -%}
+                {%- unless item.product.has_only_default_variant -%}{%- assign nsz = 0 -%}{%- for o in item.options_with_values -%}{%- assign _n = o.name | downcase -%}{%- if _n contains 'size' -%}{%- assign nsz = nsz | plus: 1 -%}{%- endif -%}{%- endfor -%}<span class="line__variant">{% if nsz > 1 %}{% for o in item.options_with_values %}{{ o.name }}: {{ o.value }}{% unless forloop.last %} · {% endunless %}{% endfor %}{% else %}{{ item.variant.title }}{% endif %}</span>{%- endunless -%}
                 <label>Qty <input class="input" style="width:80px;height:36px" type="number" name="updates[]" value="{{ item.quantity }}" min="0"></label>
               </div>
             </div>

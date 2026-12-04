@@ -1,11 +1,15 @@
 {%- assign v = product.selected_or_first_available_variant -%}
-{%- assign color_index = -1 -%}{%- assign size_index = -1 -%}
+{%- assign color_index = -1 -%}{%- assign size_index = -1 -%}{%- assign size_list = ',' -%}
 {%- for o in product.options_with_values -%}
   {%- assign on = o.name | downcase -%}
   {%- if on contains 'colo' -%}{%- assign color_index = forloop.index0 -%}{%- endif -%}
-  {%- if on contains 'size' -%}{%- assign size_index = forloop.index0 -%}{%- endif -%}
+  {%- if on contains 'size' -%}{%- if size_index == -1 -%}{%- assign size_index = forloop.index0 -%}{%- endif -%}{%- assign size_list = size_list | append: forloop.index0 | append: ',' -%}{%- endif -%}
 {%- endfor -%}
-<div class="wrap" data-product data-handle="{{ product.handle }}" data-product-id="{{ product.id }}" data-color-index="{{ color_index }}" data-size-index="{{ size_index }}">
+{%- comment -%} Couple combo: products in the combo collection (theme setting) pick a size for each person {%- endcomment -%}
+{%- assign combo_handle = settings.combo_collection | default: 'couple-combo' | strip -%}
+{%- assign is_combo = false -%}
+{%- for c in product.collections -%}{%- if c.handle == combo_handle -%}{%- assign is_combo = true -%}{%- endif -%}{%- endfor -%}
+<div class="wrap" data-product data-handle="{{ product.handle }}" data-product-id="{{ product.id }}" data-color-index="{{ color_index }}" data-size-index="{{ size_index }}" data-size-indexes="{{ size_list | remove_first: ',' }}"{% if is_combo %} data-combo{% endif %}>
   <script type="application/json" data-product-json>
     {"id":{{ product.id }},"title":{{ product.title | json }},"handle":{{ product.handle | json }},"image":{{ product.featured_media | image_url: width: 200 | json }},
      "options":{{ product.options | json }},
@@ -62,8 +66,14 @@
         </div>
       {%- endif -%}
 
+      {%- if is_combo -%}
+        <style>.combo-note{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--gold-soft,#f6ecd9);border:1px dashed color-mix(in srgb,var(--gold) 50%,transparent);font-size:12.5px;color:var(--muted)}.combo-note b{display:block;color:var(--text);font-size:13.5px}.combo-note__tag{flex:none;font:600 11px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:var(--gold);color:#fff}</style>
+        <div class="combo-note"><span class="combo-note__tag">Couple combo</span><p><b>2 T-shirts in this combo</b>Pick a separate size for each person below.</p></div>
+      {%- endif -%}
       {%- for o in product.options_with_values -%}
         {%- assign on = o.name | downcase -%}
+        {%- capture idx_key -%},{{ forloop.index0 }},{%- endcapture -%}
+        {%- assign is_size_opt = false -%}{%- if size_list contains idx_key -%}{%- assign is_size_opt = true -%}{%- endif -%}
         {%- if forloop.index0 == color_index -%}
           <div class="opt">
             <div class="opt__label"><span><b>Select Color</b> · <span data-opt-label="{{ forloop.index0 }}">{{ o.selected_value }}</span></span></div>
@@ -75,10 +85,10 @@
           </div>
         {%- elsif o.name != 'Title' -%}
           <div class="opt">
-            <div class="opt__label"><span><b>Select {{ o.name }}</b> · <span data-opt-label="{{ forloop.index0 }}">{% if forloop.index0 == size_index and product.selected_variant == blank and o.values.size > 1 %}Choose your size{% else %}{{ o.selected_value }}{% endif %}</span></span>{%- if forloop.index0 == size_index -%}<button type="button" data-open-modal="SizeChart">Size chart</button>{%- endif -%}</div>
+            <div class="opt__label"><span><b>Select {{ o.name }}</b> · <span data-opt-label="{{ forloop.index0 }}">{% if is_size_opt and product.selected_variant == blank and o.values.size > 1 %}Choose your size{% else %}{{ o.selected_value }}{% endif %}</span></span>{%- if is_size_opt -%}<button type="button" data-open-modal="SizeChart">Size chart</button>{%- endif -%}</div>
             <div class="sizes" role="radiogroup" aria-label="{{ o.name }}">
               {%- for val in o.values -%}
-                {%- capture vs -%}{{ val }}{%- endcapture -%}{%- assign pre_pick = true -%}{%- if forloop.parentloop.index0 == size_index and product.selected_variant == blank and o.values.size > 1 -%}{%- assign pre_pick = false -%}{%- endif -%}<button type="button" class="size-btn {% if vs.size > 4 %}size-btn--long{% endif %} {% if pre_pick and val == o.selected_value %}is-active{% endif %}" role="radio" aria-checked="{% if val == o.selected_value %}true{% else %}false{% endif %}" data-opt="{{ forloop.parentloop.index0 }}" data-value="{{ val | escape }}">{{ val }}</button>
+                {%- capture vs -%}{{ val }}{%- endcapture -%}{%- assign pre_pick = true -%}{%- if is_size_opt and product.selected_variant == blank and o.values.size > 1 -%}{%- assign pre_pick = false -%}{%- endif -%}<button type="button" class="size-btn {% if vs.size > 4 %}size-btn--long{% endif %} {% if pre_pick and val == o.selected_value %}is-active{% endif %}" role="radio" aria-checked="{% if val == o.selected_value %}true{% else %}false{% endif %}" data-opt="{{ forloop.parentloop.index0 }}" data-value="{{ val | escape }}">{{ val }}</button>
               {%- endfor -%}
             </div>
           </div>

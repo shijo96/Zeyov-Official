@@ -142,6 +142,13 @@
         "label": "Products with the bundle offer",
         "info": "Product handles, comma separated. Only these products show the 2/3-piece bundle offer. Each one needs a matching automatic discount in Shopify admin.",
         "default": "motorsport-blueprint-oversized-t-shirt-black"
+      },
+      {
+        "type": "text",
+        "id": "combo_collection",
+        "label": "Couple combo collection (handle)",
+        "info": "Products in this collection get the couple combo layout: a separate size for each person (options like Men's Size and Women's Size).",
+        "default": "couple-combo"
       }
     ]
   },
