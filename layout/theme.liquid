@@ -68,12 +68,12 @@
 {%- comment -%} Structured data for Google: product rich results, breadcrumbs, site name. {%- endcomment -%}
 {%- if request.page_type == 'product' -%}
   {%- assign sp = product.selected_or_first_available_variant -%}
-  {%- assign rating = product.metafields.reviews.rating.value -%}
-  {%- assign rating_count = product.metafields.reviews.rating_count.value | default: 0 -%}
+  {%- comment -%} Star rating comes from the Judge.me app's own markup (same @id), so it is not repeated here: Google flags a product with two ratings. {%- endcomment -%}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": {{ product.url | append: '#product' | json }},
     "name": {{ product.title | json }},
     "url": {{ request.origin | append: product.url | json }},
     {%- if product.featured_image %}
@@ -82,15 +82,6 @@
     "description": {{ product.description | strip_html | strip_newlines | truncate: 500 | json }},
     "sku": {{ sp.sku | default: sp.id | json }},
     "brand": { "@type": "Brand", "name": "ZEYOV" },
-    {%- if rating != blank and rating_count > 0 %}
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": {{ rating.rating | json }},
-      "bestRating": {{ rating.scale_max | json }},
-      "worstRating": {{ rating.scale_min | json }},
-      "reviewCount": {{ rating_count | json }}
-    },
-    {%- endif %}
     "offers": [
       {%- for v in product.variants -%}
       {
