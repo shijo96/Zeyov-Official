@@ -32,42 +32,77 @@
     {%- endunless -%}
   {%- endif -%}
 
-  {%- assign oversized = '<li>Oversized fit: drop shoulder and a boxy body. Take your usual size for the oversized look, or one size down for a relaxed fit.</li>' -%}
-  {%- assign collar = '<li>Rib collar with double-needle stitched hems</li>' -%}
-  {%- assign care = '<li>Wash cold inside out, dry in shade, do not iron on print</li>' -%}
+  {%- capture fit_over -%}<p><b>Fit:</b> take your usual size for the oversized look, or one size down for a relaxed fit.</p>{%- endcapture -%}
+  {%- capture fit_reg -%}<p><b>Fit:</b> regular fit, take your usual size.</p>{%- endcapture -%}
+  {%- capture care -%}<p><b>Care:</b> wash cold inside out, dry in shade, do not iron on print.</p>{%- endcapture -%}
 
-  <ul>
   {%- case kind -%}
-    {%- when 'regular190' -%}
-      <li><b>Regular Fit Tee · 190 GSM Single Jersey</b></li>
-      <li>Light, soft single jersey cotton that breathes well for everyday wear</li>
-      <li>Regular fit: standard shoulder and length, close to the body without being tight. Take your usual size.</li>
-      {{ collar }}{{ care }}
-    {%- when 'over190' -%}
-      <li><b>Oversized Tee · 190 GSM Single Jersey</b></li>
-      <li>Lightweight single jersey cotton: airy and easy for hot, humid days</li>
-      {{ oversized }}{{ collar }}{{ care }}
-    {%- when 'over230' -%}
-      <li><b>Oversized Tee · 230 GSM Single Jersey</b></li>
-      <li>Mid-weight single jersey cotton with a smooth face: more body than a basic tee, still comfortable all day</li>
-      {{ oversized }}{{ collar }}{{ care }}
-    {%- when 'full250' -%}
-      <li><b>Full Sleeve Oversized Tee · 250 GSM French Terry</b></li>
-      <li>Heavyweight French Terry cotton with a soft loopback inside: warm, structured and holds its shape</li>
-      <li>Full sleeves with an oversized, drop-shoulder fit. Take your usual size for the oversized look, or one size down for a relaxed fit.</li>
-      {{ collar }}{{ care }}
     {%- when 'acid250' -%}
-      <li><b>Acid Wash Oversized Tee · 250 GSM</b></li>
-      <li>Heavyweight 250 GSM cotton with an acid-wash finish: every piece fades a little differently, so no two are exactly alike</li>
-      {{ oversized }}{{ collar }}
-      <li>Wash separately for the first few washes, cold and inside out. Dry in shade, do not iron on print.</li>
+      <p>A vintage-washed version of our 250 GSM French terry oversized tee. Every piece carries the marbled acid-wash texture that makes streetwear drops stand out, with the same boxy fit, durby ribs and double-needle finish.</p>
+      <ul>
+        <li><b>250 GSM Acid Wash</b> French terry / loopknit</li>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Durby Ribs</b> Thick neck rib that stays flat</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_over }}{{ care }}
     {%- when 'over250' -%}
-      <li><b>Oversized Tee · 250 GSM French Terry</b></li>
-      <li>Heavyweight French Terry cotton with a soft loopback inside: a structured drape that keeps the oversized shape</li>
-      {{ oversized }}{{ collar }}{{ care }}
+      <p>Our heaviest oversized tee, knitted in 250 GSM French terry (loopknit) for a thick, premium drape that keeps its shape. Dropped shoulders, a boxy body and durby ribs give it the relaxed streetwear fit customers love — and the dense surface takes DTF prints and embroidery beautifully.</p>
+      <ul>
+        <li><b>250 GSM French Terry</b> Loopknit fabric with a heavy, premium feel</li>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Durby Ribs</b> Thick neck rib that stays flat</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_over }}{{ care }}
+    {%- when 'full250' -%}
+      <p>Our 250 GSM French terry oversized tee with full-length sleeves — a clean layering piece for cooler months.</p>
+      <ul>
+        <li><b>250 GSM French Terry</b> Loopknit fabric with a heavy, premium feel</li>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Durby Ribs</b> Thick neck rib that stays flat</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_over }}{{ care }}
+    {%- when 'over230' -%}
+      <p>A 230 GSM single jersey oversized tee with a smooth face that is ideal for sharp, detailed prints. Heavier than a regular tee, lighter than French terry — the all-rounder for brands and merch.</p>
+      <ul>
+        <li><b>230 GSM</b> Single jersey knitting</li>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Durby Ribs</b> Thick neck rib that stays flat</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_over }}{{ care }}
+    {%- when 'over190' -%}
+      <p>A breathable 190 GSM single jersey tee in the relaxed oversized cut. Great value for drops, events and print-on-demand stores that want the oversized look at a lighter weight.</p>
+      <ul>
+        <li><b>190 GSM</b> Single jersey knitting</li>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Lycra Ribs</b> Neck rib that springs back</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_over }}{{ care }}
+    {%- when 'regular190' -%}
+      <p>A timeless regular-fit crew neck in 190 GSM single jersey. The go-to blank for uniforms, events, colleges and bulk merchandise.</p>
+      <ul>
+        <li><b>190 GSM</b> Single jersey knitting</li>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Lycra Ribs</b> Neck rib that springs back</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_reg }}{{ care }}
     {%- else -%}
-      <li>100% combed cotton, bio-washed for a soft hand-feel</li>
-      {{ collar }}{{ oversized }}{{ care }}
+      <ul>
+        <li><b>100% Cotton</b> Bio washed for a soft hand-feel</li>
+        <li><b>Double Needled Stitch</b> Strong, clean seams</li>
+        <li><b>No Colour Fading</b> Holds colour wash after wash</li>
+      </ul>
+      {{ fit_over }}{{ care }}
   {%- endcase -%}
-  </ul>
 {%- endif -%}
