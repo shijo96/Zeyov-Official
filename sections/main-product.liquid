@@ -205,8 +205,7 @@
       <div class="acc">
         <details open><summary>Description{% render 'icon', name: 'chev' %}</summary><div class="rte">{{ product.description | default: '<p>Our own-brand tee, cut and finished in-house.</p>' }}</div></details>
         <details><summary>Fabric &amp; fit{% render 'icon', name: 'chev' %}</summary><div class="rte">
-          {%- if product.metafields.zeyov.fabric_details != blank -%}{{ product.metafields.zeyov.fabric_details | metafield_tag }}{%- else -%}
-          <ul><li>100% combed cotton, bio-washed for a soft hand-feel</li><li>Rib collar with double-needle stitched hems</li><li>Oversized: drop shoulder, boxy body. Take your usual size for the oversized look, one size down for a relaxed fit.</li><li>Wash cold inside out, dry in shade, do not iron on print</li></ul>{%- endif -%}
+          {%- render 'fabric-fit', product: product -%}
         </div></details>
         <details><summary>Delivery &amp; returns{% render 'icon', name: 'chev' %}</summary><div class="rte">
           <ul>

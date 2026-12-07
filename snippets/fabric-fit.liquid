@@ -1,0 +1,73 @@
+{%- comment -%}
+  Fabric & fit text for the product page, picked per product type.
+  Order: zeyov.fabric_details (rich text written for one product)
+       > zeyov.fabric_type (dropdown in the product admin)
+       > guessed from the product's title, tags and type
+       > general text.
+{%- endcomment -%}
+{%- if product.metafields.zeyov.fabric_details != blank -%}
+  {{ product.metafields.zeyov.fabric_details | metafield_tag }}
+{%- else -%}
+  {%- assign ft = product.metafields.zeyov.fabric_type.value | default: '' | downcase -%}
+  {%- assign kind = '' -%}
+  {%- if ft != '' -%}
+    {%- if ft contains 'acid' -%}{%- assign kind = 'acid250' -%}
+    {%- elsif ft contains 'full sleeve' -%}{%- assign kind = 'full250' -%}
+    {%- elsif ft contains 'regular' -%}{%- assign kind = 'regular190' -%}
+    {%- elsif ft contains '190' -%}{%- assign kind = 'over190' -%}
+    {%- elsif ft contains '230' -%}{%- assign kind = 'over230' -%}
+    {%- elsif ft contains '250' -%}{%- assign kind = 'over250' -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- capture hay -%}{{ product.title }} {{ product.type }} {{ product.tags | join: ' ' }}{%- endcapture -%}
+    {%- assign hay = hay | downcase -%}
+    {%- unless hay contains 'sweatshirt' or hay contains 'combo' -%}
+      {%- if hay contains 'acid wash' -%}{%- assign kind = 'acid250' -%}
+      {%- elsif hay contains 'full sleeve' -%}{%- assign kind = 'full250' -%}
+      {%- elsif hay contains 'regular fit' -%}{%- assign kind = 'regular190' -%}
+      {%- elsif hay contains '190 gsm' -%}{%- assign kind = 'over190' -%}
+      {%- elsif hay contains '230 gsm' -%}{%- assign kind = 'over230' -%}
+      {%- elsif hay contains '250 gsm' or hay contains '240-260 gsm' or hay contains 'french terry' -%}{%- assign kind = 'over250' -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+
+  {%- assign oversized = '<li>Oversized fit: drop shoulder and a boxy body. Take your usual size for the oversized look, or one size down for a relaxed fit.</li>' -%}
+  {%- assign collar = '<li>Rib collar with double-needle stitched hems</li>' -%}
+  {%- assign care = '<li>Wash cold inside out, dry in shade, do not iron on print</li>' -%}
+
+  <ul>
+  {%- case kind -%}
+    {%- when 'regular190' -%}
+      <li><b>Regular Fit Tee · 190 GSM Single Jersey</b></li>
+      <li>Light, soft single jersey cotton that breathes well for everyday wear</li>
+      <li>Regular fit: standard shoulder and length, close to the body without being tight. Take your usual size.</li>
+      {{ collar }}{{ care }}
+    {%- when 'over190' -%}
+      <li><b>Oversized Tee · 190 GSM Single Jersey</b></li>
+      <li>Lightweight single jersey cotton: airy and easy for hot, humid days</li>
+      {{ oversized }}{{ collar }}{{ care }}
+    {%- when 'over230' -%}
+      <li><b>Oversized Tee · 230 GSM Single Jersey</b></li>
+      <li>Mid-weight single jersey cotton with a smooth face: more body than a basic tee, still comfortable all day</li>
+      {{ oversized }}{{ collar }}{{ care }}
+    {%- when 'full250' -%}
+      <li><b>Full Sleeve Oversized Tee · 250 GSM French Terry</b></li>
+      <li>Heavyweight French Terry cotton with a soft loopback inside: warm, structured and holds its shape</li>
+      <li>Full sleeves with an oversized, drop-shoulder fit. Take your usual size for the oversized look, or one size down for a relaxed fit.</li>
+      {{ collar }}{{ care }}
+    {%- when 'acid250' -%}
+      <li><b>Acid Wash Oversized Tee · 250 GSM</b></li>
+      <li>Heavyweight 250 GSM cotton with an acid-wash finish: every piece fades a little differently, so no two are exactly alike</li>
+      {{ oversized }}{{ collar }}
+      <li>Wash separately for the first few washes, cold and inside out. Dry in shade, do not iron on print.</li>
+    {%- when 'over250' -%}
+      <li><b>Oversized Tee · 250 GSM French Terry</b></li>
+      <li>Heavyweight French Terry cotton with a soft loopback inside: a structured drape that keeps the oversized shape</li>
+      {{ oversized }}{{ collar }}{{ care }}
+    {%- else -%}
+      <li>100% combed cotton, bio-washed for a soft hand-feel</li>
+      {{ collar }}{{ oversized }}{{ care }}
+  {%- endcase -%}
+  </ul>
+{%- endif -%}
