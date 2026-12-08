@@ -116,8 +116,8 @@
       "zoom": 100,
       "move_x": 0,
       "move_y": 0,
-      "front": "shopify://shop_images/download_24.png",
-      "back": "shopify://shop_images/download_25.png"
+      "front": "shopify://shop_images/zst-aw250-black-front.png",
+      "back": "shopify://shop_images/zst-aw250-black-back.png"
      }
     },
     "p-acid-wash-oversize-green": {
@@ -129,8 +129,8 @@
       "zoom": 100,
       "move_x": 0,
       "move_y": 0,
-      "front": "shopify://shop_images/download_26.png",
-      "back": "shopify://shop_images/download_27.png"
+      "front": "shopify://shop_images/zst-aw250-green-front.png",
+      "back": "shopify://shop_images/zst-aw250-green-back.png"
      }
     },
     "p-acid-wash-oversize-royal-blue": {
@@ -142,8 +142,8 @@
       "zoom": 100,
       "move_x": 0,
       "move_y": 0,
-      "front": "shopify://shop_images/download_28.png",
-      "back": "shopify://shop_images/download_29.png"
+      "front": "shopify://shop_images/zst-aw250-royal-blue-front.png",
+      "back": "shopify://shop_images/zst-aw250-royal-blue-back.png"
      }
     },
     "p-full-sleeve-oversi-black": {
@@ -155,8 +155,8 @@
       "zoom": 100,
       "move_x": 0,
       "move_y": 0,
-      "front": "shopify://shop_images/download_30.png",
-      "back": "shopify://shop_images/download_31.png"
+      "front": "shopify://shop_images/zst-fs250-black-front.png",
+      "back": "shopify://shop_images/zst-fs250-black-back.png"
      }
     },
     "p-oversized-tee-230--black": {
