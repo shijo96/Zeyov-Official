@@ -1,26 +1,34 @@
 {%- comment -%}
-  Christmas & New Year coupon banner - ZEYOV2027.
-  Shows only between 10 Dec 2026 00:00 IST and 3 Jan 2027 23:59:59 IST.
-  Liquid hides it outside the window; the inline script also removes it if a cached page is served outside the window.
-  Clicking goes to /discount/ZEYOV2027, which applies the code automatically, then opens the cart.
+  Christmas & New Year coupon banner - ZEYOV2027 (10% off on ₹1,099+).
+  - Before 10 Dec 2026 00:00 IST: "coming soon" teaser (not clickable; the code is not active yet).
+  - 10 Dec 2026 00:00 IST to 3 Jan 2027 23:59:59 IST: live offer; tapping applies the code via /discount/ZEYOV2027.
+  - After 3 Jan 2027 23:59:59 IST: nothing is rendered. The Shopify discount also expires at that moment.
+  Liquid picks the state when the page renders; the inline script re-checks in the browser so a cached page never shows a wrong state.
 {%- endcomment -%}
 {%- assign cb_start = 1796841000 -%}
 {%- assign cb_end = 1799000999 -%}
 {%- assign cb_now = 'now' | date: '%s' | plus: 0 -%}
-{%- if cb_now >= cb_start and cb_now <= cb_end -%}
-<a class="coupon-banner" id="CouponBanner" href="/discount/ZEYOV2027?redirect=%2Fcart" data-start="{{ cb_start }}" data-end="{{ cb_end }}">
-  <span class="coupon-banner__text">🎄 Christmas &amp; New Year Offer · <b>10% OFF</b> on orders ₹1,099+</span>
-  <span class="coupon-banner__code">Code: <b>ZEYOV2027</b></span>
-  <span class="coupon-banner__cta">Tap to apply →</span>
-</a>
+{%- if cb_now <= cb_end -%}
+{%- if cb_now < cb_start -%}{%- assign cb_state = 'soon' -%}{%- else -%}{%- assign cb_state = 'live' -%}{%- endif -%}
+<div class="coupon-banner is-{{ cb_state }}" id="CouponBanner" data-start="{{ cb_start }}" data-end="{{ cb_end }}">
+  <span class="coupon-banner__soon">🎄 Coming 10 Dec · Christmas &amp; New Year Offer · <b>10% OFF</b> on orders ₹1,099+ · Code <span class="coupon-banner__code"><b>ZEYOV2027</b></span></span>
+  <a class="coupon-banner__live" href="/discount/ZEYOV2027?redirect=%2Fcart">
+    <span>🎄 Christmas &amp; New Year Offer · <b>10% OFF</b> on orders ₹1,099+</span>
+    <span class="coupon-banner__code">Code: <b>ZEYOV2027</b></span>
+    <span class="coupon-banner__cta">Tap to apply →</span>
+  </a>
+</div>
 <style>
-  .coupon-banner{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:9px 14px;background:linear-gradient(90deg,#7a0f17,#b3121f 50%,#7a0f17);color:#fff;font:500 12.5px/1.35 var(--font-body);text-align:center;text-decoration:none}
+  .coupon-banner{background:linear-gradient(90deg,#7a0f17,#b3121f 50%,#7a0f17);color:#fff;font:500 12.5px/1.35 var(--font-body);text-align:center}
+  .coupon-banner__soon,.coupon-banner__live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:9px 14px;color:#fff;text-decoration:none}
+  .coupon-banner__soon{gap:4px 6px}
+  .coupon-banner.is-soon .coupon-banner__live,.coupon-banner.is-live .coupon-banner__soon{display:none}
   .coupon-banner b{font-weight:700}
-  .coupon-banner__code{border:1px dashed rgba(255,255,255,.75);border-radius:6px;padding:2px 8px;letter-spacing:.06em}
+  .coupon-banner__code{display:inline-block;border:1px dashed rgba(255,255,255,.75);border-radius:6px;padding:2px 8px;letter-spacing:.06em}
   .coupon-banner__cta{text-decoration:underline;text-underline-offset:3px}
-  .coupon-banner:hover .coupon-banner__cta{opacity:.85}
+  .coupon-banner__live:hover .coupon-banner__cta{opacity:.85}
 </style>
 <script>
-  (function(){var b=document.getElementById('CouponBanner');if(!b)return;var n=Date.now()/1000;if(n<+b.dataset.start||n>+b.dataset.end)b.remove();})();
+  (function(){var b=document.getElementById('CouponBanner');if(!b)return;var n=Date.now()/1000;if(n>+b.dataset.end){b.remove();return;}var live=n>=+b.dataset.start;b.classList.toggle('is-live',live);b.classList.toggle('is-soon',!live);})();
 </script>
 {%- endif -%}
