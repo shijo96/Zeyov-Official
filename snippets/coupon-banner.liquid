@@ -1,0 +1,26 @@
+{%- comment -%}
+  Christmas & New Year coupon banner - ZEYOV2027.
+  Shows only between 10 Dec 2026 00:00 IST and 3 Jan 2027 23:59:59 IST.
+  Liquid hides it outside the window; the inline script also removes it if a cached page is served outside the window.
+  Clicking goes to /discount/ZEYOV2027, which applies the code automatically, then opens the cart.
+{%- endcomment -%}
+{%- assign cb_start = 1796841000 -%}
+{%- assign cb_end = 1799000999 -%}
+{%- assign cb_now = 'now' | date: '%s' | plus: 0 -%}
+{%- if cb_now >= cb_start and cb_now <= cb_end -%}
+<a class="coupon-banner" id="CouponBanner" href="/discount/ZEYOV2027?redirect=%2Fcart" data-start="{{ cb_start }}" data-end="{{ cb_end }}">
+  <span class="coupon-banner__text">🎄 Christmas &amp; New Year Offer · <b>10% OFF</b> on orders ₹1,099+</span>
+  <span class="coupon-banner__code">Code: <b>ZEYOV2027</b></span>
+  <span class="coupon-banner__cta">Tap to apply →</span>
+</a>
+<style>
+  .coupon-banner{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:9px 14px;background:linear-gradient(90deg,#7a0f17,#b3121f 50%,#7a0f17);color:#fff;font:500 12.5px/1.35 var(--font-body);text-align:center;text-decoration:none}
+  .coupon-banner b{font-weight:700}
+  .coupon-banner__code{border:1px dashed rgba(255,255,255,.75);border-radius:6px;padding:2px 8px;letter-spacing:.06em}
+  .coupon-banner__cta{text-decoration:underline;text-underline-offset:3px}
+  .coupon-banner:hover .coupon-banner__cta{opacity:.85}
+</style>
+<script>
+  (function(){var b=document.getElementById('CouponBanner');if(!b)return;var n=Date.now()/1000;if(n<+b.dataset.start||n>+b.dataset.end)b.remove();})();
+</script>
+{%- endif -%}
