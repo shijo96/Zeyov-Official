@@ -131,6 +131,81 @@
     return `<div class="applied is-next">${ICON_CART}<div><b>Add ${need} more item${need > 1 ? 's' : ''}</b>${O.tier1Qty} items → Extra ${O.tier1Pct}% OFF · ${O.tier2Qty} items → Extra ${O.tier2Pct}% OFF</div></div>`;
   }
 
+  /* ---------- Christmas & New Year coupon in the cart ----------
+     ZEYOV2027: 10% off when the cart subtotal is ₹1,099 or more, 10 Dec 2026 – 3 Jan 2027 (IST).
+     Shows a progress bar towards the minimum, a Copy button and a one-tap Apply.
+     After the end date nothing is shown (Shopify also expires the code itself). */
+  const PROMO = { code: 'ZEYOV2027', pct: 10, min: 109900, start: 1796841000000, end: 1799000999000, label: 'Christmas & New Year Offer' };
+  const promoLive = () => { const n = Date.now(); return n >= PROMO.start && n <= PROMO.end; };
+  function cartCodes(cart) { return (cart && cart.discount_codes) || []; }
+  function promoHTML(cart) {
+    const codes = cartCodes(cart);
+    const other = codes.find((c) => c.applicable && c.code.toUpperCase() !== PROMO.code);
+    if (other) return `<div class="promo is-on"><div class="promo__head"><span class="promo__ico">✓</span><div><b>Code ${other.code} applied</b><span>Your discount is in the total below</span></div></div></div>`;
+    if (!promoLive()) return '';
+    const sub = cart.items_subtotal_price;
+    const mine = codes.find((c) => c.code.toUpperCase() === PROMO.code);
+    const chip = `<span class="promo__code">${PROMO.code}<button type="button" class="promo__copy" data-promo-copy aria-label="Copy code ${PROMO.code}">Copy</button></span>`;
+    if (mine && mine.applicable) {
+      const save = Math.round(sub * PROMO.pct / 100);
+      return `<div class="promo is-on"><div class="promo__head"><span class="promo__ico">🎉</span><div><b>${PROMO.code} applied · ${PROMO.pct}% OFF</b><span>You save about ${money(save)} on this order</span></div></div><div class="promo__bar"><i style="width:100%"></i></div><button type="button" class="promo__remove" data-promo-remove>Remove code</button></div>`;
+    }
+    if (sub >= PROMO.min) {
+      return `<div class="promo is-ready"><div class="promo__head"><span class="promo__ico">🎁</span><div><b>You unlocked ${PROMO.pct}% OFF!</b><span>${PROMO.label} · save ${money(Math.round(sub * PROMO.pct / 100))}</span></div></div><div class="promo__bar"><i style="width:100%"></i></div><div class="promo__row">${chip}<button type="button" class="promo__apply" data-promo-apply>Apply now</button></div></div>`;
+    }
+    const need = PROMO.min - sub; const pc = Math.max(4, Math.min(100, Math.round(sub / PROMO.min * 100)));
+    return `<div class="promo"><div class="promo__head"><span class="promo__ico">🎄</span><div><b>Add ${money(need)} more to get ${PROMO.pct}% OFF</b><span>${PROMO.label} · on orders ${money(PROMO.min)}+</span></div></div><div class="promo__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div><div class="promo__row">${chip}<span class="promo__hint">Apply once you reach ${money(PROMO.min)}</span></div></div>`;
+  }
+  async function setDiscount(code) {
+    const r = await fetch(url('cart/update.js'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ discount: code }) });
+    return r.json();
+  }
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('canvas'); c.className = 'promo-confetti';
+    const W = c.width = innerWidth, H = c.height = innerHeight; document.body.appendChild(c);
+    const x = c.getContext('2d'); const cols = ['#C0392B', '#E3B85F', '#1E7B3C', '#ffffff', '#F4A7B9'];
+    const P = Array.from({ length: 140 }, () => ({ x: W / 2, y: H * 0.45, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, s: (Math.random() - 0.5) * 0.3 }));
+    const t0 = performance.now();
+    (function f(t) {
+      x.clearRect(0, 0, W, H);
+      P.forEach((p) => { p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.s; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+      if (t - t0 < 2600) requestAnimationFrame(f); else c.remove();
+    })(t0);
+  }
+  function promoPop(save) {
+    const d = document.createElement('div'); d.className = 'promo-pop'; d.setAttribute('role', 'status');
+    d.innerHTML = `<div class="promo-pop__card"><div class="promo-pop__ico">🎉</div><b>Coupon applied!</b><p>${PROMO.code} · ${PROMO.pct}% OFF</p><p class="promo-pop__save">You save ${money(save)}</p><button type="button" class="btn btn--block" data-pop-close>Continue</button></div>`;
+    document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('is-on'));
+    const close = () => { d.classList.remove('is-on'); setTimeout(() => d.remove(), 300); };
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-pop-close]')) close(); });
+    setTimeout(close, 4500);
+    confetti();
+  }
+  document.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-promo-copy]')) {
+      try { await navigator.clipboard.writeText(PROMO.code); } catch (err) { const t = document.createElement('textarea'); t.value = PROMO.code; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      const b = e.target.closest('[data-promo-copy]'); b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+      toast(`Code ${PROMO.code} copied`);
+      return;
+    }
+    const ap = e.target.closest('[data-promo-apply]');
+    if (ap) {
+      ap.disabled = true; ap.textContent = 'Applying…';
+      try {
+        let cart = await setDiscount(PROMO.code);
+        let ok = cartCodes(cart).some((c) => c.applicable && c.code.toUpperCase() === PROMO.code);
+        if (!ok) { await fetch(url(`discount/${PROMO.code}`), { credentials: 'same-origin' }); cart = await getCart(); ok = cartCodes(cart).some((c) => c.applicable && c.code.toUpperCase() === PROMO.code); }
+        cartCache = cart; renderCart(cart);
+        if (ok) promoPop(Math.max(0, cart.items_subtotal_price - cart.total_price) || Math.round(cart.items_subtotal_price * PROMO.pct / 100));
+        else toast('Could not apply the code. Please enter ZEYOV2027 at checkout.');
+      } catch (err) { toast('Could not apply the code. Please try again.'); refreshCart(); }
+      return;
+    }
+    const rm = e.target.closest('[data-promo-remove]');
+    if (rm) { rm.disabled = true; try { const cart = await setDiscount(''); cartCache = cart; renderCart(cart); toast('Code removed'); } catch (err) { refreshCart(); } }
+  });
+
   /* ---------- cart ---------- */
   let cartCache = null;
   async function getCart() {
@@ -223,9 +298,10 @@
     let rows = `<div><span>Subtotal (${cart.item_count} item${cart.item_count > 1 ? 's' : ''})</span><span>${money(cart.original_total_price)}</span></div>`;
     if (lineSave > 0) rows += `<div class="save"><span>Bundle Discount</span><span>−${money(lineSave)}</span></div>`;
     const orderSave = cart.items_subtotal_price - cart.total_price;
-    if (orderSave > 0) rows += `<div class="save"><span>Cart Discount${tierPct(cart.item_count) ? ` (${tierPct(cart.item_count)}%)` : ''}</span><span>−${money(orderSave)}</span></div>`;
+    const codeOn = cartCodes(cart).find((c) => c.applicable);
+    if (orderSave > 0) rows += `<div class="save"><span>${codeOn ? `Coupon ${codeOn.code}` : `Cart Discount${tierPct(cart.item_count) ? ` (${tierPct(cart.item_count)}%)` : ''}`}</span><span>−${money(orderSave)}</span></div>`;
     rows += `<div class="grand"><span>Total</span><span>${money(cart.total_price)}</span></div>`;
-    const foot = `<div class="totals">${rows}</div>
+    const foot = `${promoHTML(cart)}<div class="totals">${rows}</div>
       ${cart.items.some((i) => i.properties && i.properties['Design ID']) ? '<p class="drawer__paynote">Your cart has a custom Studio tee, so please pay online at checkout (UPI, card, net banking). Cash on Delivery is not available for custom designs.</p>' : ''}
       <form action="${url('cart')}" method="post"><button class="btn btn--block" name="checkout" type="submit">Checkout · ${money(cart.total_price)} <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
       <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">${O.codFee > 0 ? `Free delivery on online payment · COD +₹${O.codFee}` : 'Free delivery on all orders · Cash on Delivery available'}</p>`;

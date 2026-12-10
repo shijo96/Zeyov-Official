@@ -77,3 +77,33 @@
 .sp-pay b{color: var(--gold)}
 .line__pay{display: block;font-size: 11.5px;font-weight: 600;color: #9B5B12}
 .drawer__paynote{margin: 0 0 10px;padding: 10px 12px;border-radius: 12px;background: #FFF4E0;color: #6B4A1A;font-size: 12.5px;line-height: 1.45}
+
+/* ZEYOV2027 cart coupon */
+.promo{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#FFF6EC,#FDEBEC);border:1px dashed #D9A35A;font-size:13px;color:#4A2A12}
+.promo.is-ready{border-style:solid;border-color:#C0392B;background:linear-gradient(135deg,#FFF1E6,#FFE3E3);animation:promoGlow 1.8s ease-in-out infinite}
+.promo.is-on{border:1px solid #9FD3B0;background:#EAF7EF;color:#14532D}
+.promo__head{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.promo__head b{display:block;font-size:14px;line-height:1.3}
+.promo__head span{display:block;font-size:12px;opacity:.85}
+.promo__ico{font-size:22px;line-height:1}
+.promo__bar{height:7px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:10px 0}
+.promo__bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#C0392B,#E3B85F);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.promo.is-on .promo__bar i{background:#1E7B3C}
+.promo__row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.promo__code{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:999px;border:1px dashed #C0392B;background:#fff;font:700 13px/1 var(--font-body);letter-spacing:.06em;color:#9E2A20}
+.promo__copy{border:0;border-radius:999px;background:#F6E3D3;color:#7A3A12;font:600 11.5px/1 var(--font-body);padding:6px 10px;cursor:pointer}
+.promo__apply{margin-left:auto;border:0;border-radius:999px;background:#C0392B;color:#fff;font:700 13px/1 var(--font-body);padding:9px 16px;cursor:pointer;box-shadow:0 6px 16px -8px #C0392B}
+.promo__apply:disabled{opacity:.6}
+.promo__hint{font-size:11.5px;opacity:.75}
+.promo__remove{border:0;background:none;color:#14532D;font-size:11.5px;text-decoration:underline;padding:0;cursor:pointer}
+@keyframes promoGlow{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}50%{box-shadow:0 0 0 4px rgba(192,57,43,.14)}}
+.promo-pop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(20,10,5,.45);opacity:0;transition:opacity .25s}
+.promo-pop.is-on{opacity:1}
+.promo-pop__card{width:min(320px,86vw);padding:24px 20px 18px;border-radius:20px;background:#fff;text-align:center;transform:scale(.7);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.promo-pop.is-on .promo-pop__card{transform:scale(1)}
+.promo-pop__ico{font-size:46px;animation:promoBounce .9s ease .1s}
+.promo-pop__card b{display:block;font-size:20px;margin:6px 0 2px}
+.promo-pop__card p{margin:0 0 4px;color:#6B4A1A}
+.promo-pop__save{font-weight:700;color:#1E7B3C !important;font-size:16px;margin-bottom:14px !important}
+@keyframes promoBounce{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+.promo-confetti{position:fixed;inset:0;z-index:1001;pointer-events:none}
