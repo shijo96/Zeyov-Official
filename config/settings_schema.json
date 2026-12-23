@@ -149,6 +149,45 @@
         "label": "Couple combo collection (handle)",
         "info": "Products in this collection get the couple combo layout: a separate size for each person (options like Men's Size and Women's Size).",
         "default": "couple-combo"
+      },
+      {
+        "type": "header",
+        "content": "Prepaid offer (pay online)"
+      },
+      {
+        "type": "paragraph",
+        "content": "Shown on the announcement bar, Christmas banner, product page and cart. The discount itself is the code in Shopify admin → Discounts. The PrepayGuard app hides Cash on Delivery while the code is applied."
+      },
+      {
+        "type": "checkbox",
+        "id": "prepaid_enabled",
+        "label": "Show prepaid offer",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "prepaid_code",
+        "label": "Discount code",
+        "default": "PREPAID50"
+      },
+      {
+        "type": "number",
+        "id": "prepaid_amount",
+        "label": "Amount off (₹)",
+        "default": 50
+      },
+      {
+        "type": "number",
+        "id": "prepaid_min",
+        "label": "Minimum order (₹)",
+        "default": 499
+      },
+      {
+        "type": "text",
+        "id": "prepaid_exclude",
+        "label": "Not for products whose title contains",
+        "info": "Keep the same as the discount's product list. Leave empty if every product qualifies.",
+        "default": "Motorsport Blueprint"
       }
     ]
   },
@@ -197,13 +236,6 @@
         "id": "free_shipping_text",
         "label": "Shipping note",
         "default": "Free delivery on all orders · Cash on Delivery available"
-      },
-      {
-        "type": "number",
-        "id": "cod_fee",
-        "label": "COD charge shown in store (₹)",
-        "info": "0 = free Cash on Delivery. Keep it the same as the Cash on Delivery rate in Settings → Shipping and delivery.",
-        "default": 0
       },
       {
         "type": "product",

@@ -107,3 +107,11 @@
 .promo-pop__save{font-weight:700;color:#1E7B3C !important;font-size:16px;margin-bottom:14px !important}
 @keyframes promoBounce{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
 .promo-confetti{position:fixed;inset:0;z-index:1001;pointer-events:none}
+
+.promo.prepaid-c{background:#EEF4FF;border:1px dashed #7E9FDB;color:#1E3A6E}
+.promo.prepaid-c.is-ready{animation:none;border:1px solid #5B7FC4}
+.promo.prepaid-c.is-on{background:#EAF7EF;border:1px solid #9FD3B0;color:#14532D}
+.promo.prepaid-c .promo__row{margin-top:10px}
+.promo.prepaid-c .promo__code{border-color:#5B7FC4;color:#1F4FA8}
+.promo.prepaid-c .promo__apply{background:#1F4FA8;box-shadow:0 6px 16px -8px #1F4FA8}
+.promo.prepaid-c .promo__remove{margin-top:8px}

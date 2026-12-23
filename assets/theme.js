@@ -138,9 +138,67 @@
   const PROMO = { code: 'ZEYOV2027', pct: 10, min: 109900, start: 1796841000000, end: 1799000999000, label: 'Christmas & New Year Offer' };
   const promoLive = () => { const n = Date.now(); return n >= PROMO.start && n <= PROMO.end; };
   function cartCodes(cart) { return (cart && cart.discount_codes) || []; }
+  /* ---------- Prepaid offer (PREPAID50) ----------
+     ₹ off for paying online. Theme settings → Offers & discounts → Prepaid offer.
+     It stacks with ZEYOV2027 and the cart / bundle offers, so applying one code keeps the others.
+     The PrepayGuard app hides Cash on Delivery at checkout while this code is applied. */
+  const PRE = { code: String(O.prepaidCode || '').toUpperCase(), amt: Number(O.prepaidAmt) || 0, min: Number(O.prepaidMin) || 0, ex: String(O.prepaidExclude || '').toLowerCase().trim() };
+  PRE.on = !!O.prepaidOn && !!PRE.code && PRE.amt > 0;
+  const upCodes = (cart) => cartCodes(cart).map((c) => String(c.code).toUpperCase());
+  const hasCode = (cart, code) => upCodes(cart).includes(code);
+  const codeOk = (cart, code) => cartCodes(cart).some((c) => c.applicable && String(c.code).toUpperCase() === code);
+  const codesWith = (cart, code) => upCodes(cart).filter((c) => c !== code).concat(code).join(',');
+  const codesWithout = (cart, code) => upCodes(cart).filter((c) => c !== code).join(',');
+  const preEligible = (it) => !(PRE.ex && String(it.product_title || '').toLowerCase().includes(PRE.ex));
+  function preSaved(cart) {
+    return cart.items.reduce((s, it) => s + (it.line_level_discount_allocations || []).filter((a) => { const d = a.discount_application || {}; return String(d.title || '').toUpperCase() === PRE.code || String(d.key || '').toUpperCase() === PRE.code; }).reduce((t, a) => t + (Number(a.amount) || 0), 0), 0);
+  }
+  function prepaidHTML(cart) {
+    if (!PRE.on) return '';
+    const head = (ico, b, s) => `<div class="promo__head"><span class="promo__ico">${ico}</span><div><b>${b}</b><span>${s}</span></div></div>`;
+    if (codeOk(cart, PRE.code)) return `<div class="promo prepaid-c is-on">${head('💳', `${PRE.code} applied · ${money(PRE.amt)} OFF`, 'Pay online (UPI / card) at checkout. Cash on Delivery is not available with this code.')}<button type="button" class="promo__remove" data-prepaid-remove>Remove code to pay by Cash on Delivery</button></div>`;
+    const elig = cart.items.filter(preEligible).reduce((s, it) => s + it.original_line_price, 0);
+    if (!elig) return '';
+    if (elig < PRE.min) return `<div class="promo prepaid-c">${head('💳', `Add ${money(PRE.min - elig)} more to save ${money(PRE.amt)}`, `Extra ${money(PRE.amt)} OFF when you pay online · orders ${money(PRE.min)}+`)}</div>`;
+    return `<div class="promo prepaid-c is-ready">${head('💳', `Pay online &amp; save ${money(PRE.amt)} more`, `Code ${PRE.code} · UPI / card only · works with your other offers`)}<div class="promo__row"><span class="promo__code">${PRE.code}</span><button type="button" class="promo__apply" data-prepaid-apply>Apply now</button></div></div>`;
+  }
+  function paintPrepaid(cart) {
+    const on = PRE.on && hasCode(cart, PRE.code);
+    $$('[data-prepaid-box]').forEach((b) => b.classList.toggle('is-on', on));
+  }
+  function paintPrepaidPrice(root, price) {
+    $$('[data-prepaid-box]', root).forEach((b) => {
+      b.dataset.price = price;
+      const l = b.querySelector('[data-prepaid-line]'); if (!l) return;
+      l.innerHTML = price >= PRE.min ? `Only <b>${money(price - PRE.amt)}</b> with UPI / card` : `On orders ${money(PRE.min)}+ paid by UPI / card`;
+    });
+  }
+  document.addEventListener('click', async (e) => {
+    const ap = e.target.closest('[data-prepaid-apply]'); const rm = e.target.closest('[data-prepaid-remove]');
+    if (!PRE.on || (!ap && !rm)) return;
+    e.preventDefault();
+    const el = ap || rm; el.classList.add('is-busy'); if ('disabled' in el) el.disabled = true;
+    try {
+      let cart = await getCart();
+      if (ap) {
+        cart = await setDiscount(codesWith(cart, PRE.code));
+        if (!cart || !cart.items) throw new Error('update');
+        if (!hasCode(cart, PRE.code)) { await fetch(url(`discount/${encodeURIComponent(PRE.code)}`), { credentials: 'same-origin' }); cart = await getCart(); }
+        toast(codeOk(cart, PRE.code) ? `${PRE.code} applied · ${money(PRE.amt)} OFF when you pay online` : `${PRE.code} saved · ${money(PRE.amt)} OFF on online payment for orders ${money(PRE.min)}+`);
+      } else {
+        cart = await setDiscount(codesWithout(cart, PRE.code));
+        if (!cart || !cart.items) throw new Error('update');
+        toast('Code removed · Cash on Delivery is available again');
+      }
+      cartCache = cart; renderCart(cart);
+    } catch (err) {
+      if (ap && ap.getAttribute('href')) { location.href = ap.getAttribute('href'); return; }
+      toast('Could not update the code. Please try again.'); refreshCart();
+    } finally { el.classList.remove('is-busy'); if ('disabled' in el) el.disabled = false; }
+  });
   function promoHTML(cart) {
     const codes = cartCodes(cart);
-    const other = codes.find((c) => c.applicable && c.code.toUpperCase() !== PROMO.code);
+    const other = codes.find((c) => c.applicable && c.code.toUpperCase() !== PROMO.code && c.code.toUpperCase() !== PRE.code);
     if (other) return `<div class="promo is-on"><div class="promo__head"><span class="promo__ico">✓</span><div><b>Code ${other.code} applied</b><span>Your discount is in the total below</span></div></div></div>`;
     if (!promoLive()) return '';
     const sub = cart.items_subtotal_price;
@@ -193,7 +251,7 @@
     if (ap) {
       ap.disabled = true; ap.textContent = 'Applying…';
       try {
-        let cart = await setDiscount(PROMO.code);
+        let cart = await setDiscount(codesWith(await getCart(), PROMO.code));
         let ok = cartCodes(cart).some((c) => c.applicable && c.code.toUpperCase() === PROMO.code);
         if (!ok) { await fetch(url(`discount/${PROMO.code}`), { credentials: 'same-origin' }); cart = await getCart(); ok = cartCodes(cart).some((c) => c.applicable && c.code.toUpperCase() === PROMO.code); }
         cartCache = cart; renderCart(cart);
@@ -203,7 +261,7 @@
       return;
     }
     const rm = e.target.closest('[data-promo-remove]');
-    if (rm) { rm.disabled = true; try { const cart = await setDiscount(''); cartCache = cart; renderCart(cart); toast('Code removed'); } catch (err) { refreshCart(); } }
+    if (rm) { rm.disabled = true; try { const cart = await setDiscount(codesWithout(await getCart(), PROMO.code)); cartCache = cart; renderCart(cart); toast('Code removed'); } catch (err) { refreshCart(); } }
   });
 
   /* ---------- cart ---------- */
@@ -220,11 +278,14 @@
   const SNAP = 'zeyov:cart-snapshot';
   async function buyNowCheckout(id, qty, btn, note) {
     btn && btn.classList.add('is-loading');
+    let keep = '';
     try {
       const cart = await getCart();
+      keep = upCodes(cart).join(',');
       if (cart.item_count > 0) store.set(SNAP, { t: Date.now(), note: cart.note || '', attributes: cart.attributes || {}, items: cart.items.map((i) => ({ id: i.variant_id, quantity: i.quantity, properties: i.properties || {} })) });
     } catch (e) { /* offline: just continue */ }
-    const extra = note ? `?note=${encodeURIComponent(note)}` : '';
+    const qs = [note ? `note=${encodeURIComponent(note)}` : '', keep ? `discount=${encodeURIComponent(keep)}` : ''].filter(Boolean).join('&');
+    const extra = qs ? `?${qs}` : '';
     location.href = url(`cart/${id}:${Math.max(1, parseInt(qty, 10) || 1)}${extra}`);
   }
   let restoring = null;
@@ -289,23 +350,27 @@
     if (!cart.item_count) {
       bodies.forEach((b) => { b.innerHTML = `<div class="cart-empty"><h2 style="font-size:24px">Your cart is empty</h2><p class="muted">Pick any ${O.tier1Qty} tees and save ${O.tier1Pct}%.</p><a class="btn" href="${url('collections/all')}">Shop tees</a></div>`; });
       foots.forEach((f) => { f.hidden = true; });
+      paintPrepaid(cart);
       return;
     }
     const lines = cart.items.map((it) => lineHTML(it, offers)).join('');
     bodies.forEach((b) => { b.innerHTML = tierHTML(offers.count, cart) + lines + '<div class="cart-upsell" data-upsell></div>'; });
     // Show Shopify's own totals so the cart always matches the payment page.
-    const lineSave = cart.original_total_price - cart.items_subtotal_price;
+    const preSave = PRE.on ? preSaved(cart) : 0;
+    const lineSave = cart.original_total_price - cart.items_subtotal_price - preSave;
     let rows = `<div><span>Subtotal (${cart.item_count} item${cart.item_count > 1 ? 's' : ''})</span><span>${money(cart.original_total_price)}</span></div>`;
     if (lineSave > 0) rows += `<div class="save"><span>Bundle Discount</span><span>−${money(lineSave)}</span></div>`;
     const orderSave = cart.items_subtotal_price - cart.total_price;
-    const codeOn = cartCodes(cart).find((c) => c.applicable);
+    if (preSave > 0) rows += `<div class="save"><span>Prepaid discount (${PRE.code})</span><span>−${money(preSave)}</span></div>`;
+    const codeOn = cartCodes(cart).find((c) => c.applicable && c.code.toUpperCase() !== PRE.code);
     if (orderSave > 0) rows += `<div class="save"><span>${codeOn ? `Coupon ${codeOn.code}` : `Cart Discount${tierPct(cart.item_count) ? ` (${tierPct(cart.item_count)}%)` : ''}`}</span><span>−${money(orderSave)}</span></div>`;
     rows += `<div class="grand"><span>Total</span><span>${money(cart.total_price)}</span></div>`;
-    const foot = `${promoHTML(cart)}<div class="totals">${rows}</div>
+    const foot = `${promoHTML(cart)}${prepaidHTML(cart)}<div class="totals">${rows}</div>
       ${cart.items.some((i) => i.properties && i.properties['Design ID']) ? '<p class="drawer__paynote">Your cart has a custom Studio tee, so please pay online at checkout (UPI, card, net banking). Cash on Delivery is not available for custom designs.</p>' : ''}
       <form action="${url('cart')}" method="post"><button class="btn btn--block" name="checkout" type="submit">Checkout · ${money(cart.total_price)} <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-      <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">${O.codFee > 0 ? `Free delivery on online payment · COD +₹${O.codFee}` : 'Free delivery on all orders · Cash on Delivery available'}</p>`;
+      <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">Free delivery on all orders · Cash on Delivery at no extra charge${PRE.on ? ` · Pay online to save ${money(PRE.amt)}` : ''}</p>`;
     foots.forEach((f) => { f.innerHTML = foot; f.hidden = false; });
+    paintPrepaid(cart);
     loadUpsell(cart);
   }
   async function refreshCart() { try { renderCart(await getCart()); } catch (e) { /* offline */ } }
@@ -536,6 +601,7 @@
         const off = shown.compare > shown.price ? Math.round((shown.compare - shown.price) * 100 / shown.compare) : 0;
         pr.innerHTML = `<span class="price__now">${money(price)}</span>${off ? `<s class="price__was is-mrp">${money(shown.compare)}</s><span class="save-badge">-${off}%</span>` : ''}`;
       }
+      if (shown) paintPrepaidPrice(rootEl, price);
       $$('[data-bundles] .brow', rootEl).forEach((b) => {
         const q = Number(b.querySelector('input').value); const pct = Number(b.querySelector('input').dataset.pct);
         const one = b.querySelector('[data-bundle-one]'); if (one) one.textContent = money(price);

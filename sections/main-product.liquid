@@ -59,6 +59,7 @@
         </div>
         <p class="tax-note">Inclusive of all taxes · {{ settings.free_shipping_text }}</p>
       </div>
+      {%- render 'prepaid-offer', product: product, price: v.price -%}
       {%- if product.metafields.zeyov.fabric != blank or product.tags.size > 0 -%}
         <div class="spec-chips">
           {%- if product.metafields.zeyov.fabric != blank -%}<span>{{ product.metafields.zeyov.fabric }}</span>{%- endif -%}
@@ -196,10 +197,10 @@
       <p class="muted" style="font-size:13px">Cart offer: {{ settings.tier1_qty }}+ items = extra {{ settings.tier1_pct }}% off · {{ settings.tier2_qty }}+ items = extra {{ settings.tier2_pct }}% off.</p>
 
       <div class="perks">
-        <div>{% render 'icon', name: 'truck' %}{% if settings.cod_fee > 0 %}Free delivery (online pay){% else %}Free delivery on every order{% endif %}</div>
-        <div>{% render 'icon', name: 'cod' %}{% if settings.cod_fee > 0 %}COD +₹{{ settings.cod_fee }}{% else %}Free COD{% endif %}</div>
+        <div>{% render 'icon', name: 'truck' %}Free delivery on every order</div>
+        <div>{% render 'icon', name: 'cod' %}Free COD</div>
         <div>{% render 'icon', name: 'return' %}7-day size exchange</div>
-        <div>{% render 'icon', name: 'shield' %}Secure UPI payment</div>
+        <div>{% render 'icon', name: 'shield' %}{% if settings.prepaid_enabled and settings.prepaid_code != blank %}Pay online · ₹{{ settings.prepaid_amount }} off{% else %}Secure UPI payment{% endif %}</div>
       </div>
 
       <div class="acc">
@@ -215,7 +216,8 @@
               <li><b>Dispatched within 1–2 days</b> of your order.</li>
               <li><b>Delivered in {{ section.settings.eta_min }}–{{ section.settings.eta_max }} days</b> from your order across India.</li>
             {%- endif -%}
-            <li>{% if settings.cod_fee > 0 %}<b>Free delivery</b> on online payment · Cash on delivery ₹{{ settings.cod_fee }} extra.{% else %}<b>Free delivery on every order</b>, including Cash on Delivery.{% endif %}</li>
+            <li><b>Free delivery on every order</b>, including Cash on Delivery.</li>
+            {%- if settings.prepaid_enabled and settings.prepaid_code != blank -%}<li><b>Pay online, save ₹{{ settings.prepaid_amount }}:</b> apply code {{ settings.prepaid_code | upcase }} and pay by UPI or card (orders ₹{{ settings.prepaid_min }}+). It works together with our other offers. Cash on Delivery is not available with this code.</li>{%- endif -%}
             <li><b>7-day size exchange:</b> swap for another size within 7 days of delivery. The tee must be unworn, unwashed and with the Zeyov tag attached.</li>
             <li><b>Damaged or wrong item?</b> Tell us within 7 days of delivery and we will replace it free.</li>
           </ul>

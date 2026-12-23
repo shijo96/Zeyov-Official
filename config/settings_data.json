@@ -10,7 +10,11 @@
 {
   "current": {
     "free_shipping_text": "Free delivery on all orders · Cash on Delivery available",
-    "cod_fee": 0,
+    "prepaid_enabled": true,
+    "prepaid_code": "PREPAID50",
+    "prepaid_amount": 50,
+    "prepaid_min": 499,
+    "prepaid_exclude": "Motorsport Blueprint",
     "contact_phone": "+91 70121 28881",
     "whatsapp_number": "917012128881",
     "social_facebook": "https://www.facebook.com/share/1F74qBdC3A/",
@@ -49,7 +53,6 @@
       "social_facebook": "https://www.facebook.com/share/1F74qBdC3A/",
       "social_instagram": "https://www.instagram.com/zeyov.official/",
       "social_youtube": "https://www.youtube.com/@zeyovofficial",
-      "cod_fee": 0,
       "free_shipping_text": "Free delivery on all orders · Cash on Delivery available"
     }
   }

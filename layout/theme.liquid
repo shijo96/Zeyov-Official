@@ -55,7 +55,8 @@
       offers: {
         tier1Qty: {{ settings.tier1_qty | default: 3 }}, tier1Pct: {{ settings.tier1_pct | default: 3 }},
         tier2Qty: {{ settings.tier2_qty | default: 5 }}, tier2Pct: {{ settings.tier2_pct | default: 5 }},
-        bundle2Pct: {{ settings.bundle2_pct | default: 5 }}, bundle3Pct: {{ settings.bundle3_pct | default: 10 }}, bundleHandles: {{ settings.bundle_handles | default: '' | json }}, codFee: {{ settings.cod_fee | default: 0 }}
+        bundle2Pct: {{ settings.bundle2_pct | default: 5 }}, bundle3Pct: {{ settings.bundle3_pct | default: 10 }}, bundleHandles: {{ settings.bundle_handles | default: '' | json }},
+        prepaidOn: {{ settings.prepaid_enabled | json }}, prepaidCode: {{ settings.prepaid_code | default: '' | upcase | json }}, prepaidAmt: {{ settings.prepaid_amount | default: 0 | times: 100 }}, prepaidMin: {{ settings.prepaid_min | default: 0 | times: 100 }}, prepaidExclude: {{ settings.prepaid_exclude | default: '' | json }}
       },
       showEstimate: {{ settings.show_estimate | json }},
       swatches: {{ settings.swatch_colors | newline_to_br | strip_newlines | split: '<br />' | json }}

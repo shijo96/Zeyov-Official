@@ -1,0 +1,62 @@
+{%- comment -%}
+  Prepaid offer box under the product price.
+  Settings: Theme settings → Offers & discounts → Prepaid offer.
+  The discount is the code in Shopify admin → Discounts; the PrepayGuard app hides Cash on Delivery while it is applied.
+  theme.js keeps the price up to date when the variant changes and handles Apply / Remove.
+{%- endcomment -%}
+{%- liquid
+  assign pp_code = settings.prepaid_code | strip | upcase
+  assign pp_amt = settings.prepaid_amount | default: 0 | times: 100
+  assign pp_min = settings.prepaid_min | default: 0 | times: 100
+  assign pp_ok = settings.prepaid_enabled
+  if pp_code == blank or pp_amt <= 0 or product == blank
+    assign pp_ok = false
+  endif
+  if settings.prepaid_exclude != blank
+    assign pp_ex = settings.prepaid_exclude | downcase
+    assign pp_title = product.title | downcase
+    if pp_title contains pp_ex
+      assign pp_ok = false
+    endif
+  endif
+  assign pp_on = false
+  for c in cart.discount_codes
+    assign cu = c.code | upcase
+    if cu == pp_code
+      assign pp_on = true
+    endif
+  endfor
+-%}
+{%- if pp_ok -%}
+<div class="prepaid{% if pp_on %} is-on{% endif %}" data-prepaid-box data-price="{{ price }}">
+  <span class="prepaid__ico" aria-hidden="true">💳</span>
+  <div class="prepaid__txt">
+    <b class="prepaid__off">Pay online &amp; get ₹{{ settings.prepaid_amount }} OFF</b>
+    <b class="prepaid__on">✓ {{ pp_code }} applied · ₹{{ settings.prepaid_amount }} OFF</b>
+    <span class="prepaid__line" data-prepaid-line>
+      {%- if price >= pp_min -%}Only <b>{{ price | minus: pp_amt | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</b> with UPI / card{%- else -%}On orders ₹{{ settings.prepaid_min }}+ paid by UPI / card{%- endif -%}
+    </span>
+    <span class="prepaid__note prepaid__note--off">Code <span class="prepaid__code">{{ pp_code }}</span> · works with other offers · not for COD</span>
+    <span class="prepaid__note prepaid__note--on">Pay by UPI / card at checkout. Remove the code if you want Cash on Delivery.</span>
+  </div>
+  <a class="prepaid__btn prepaid__btn--apply" href="/discount/{{ pp_code | url_encode }}?redirect={{ product.url | url_encode }}" data-prepaid-apply>Apply</a>
+  <button type="button" class="prepaid__btn prepaid__btn--remove" data-prepaid-remove>Remove</button>
+</div>
+<style>
+  .prepaid{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:var(--radius,14px);background:#EEF4FF;border:1px dashed #7E9FDB;color:#1E3A6E}
+  .prepaid__ico{font-size:24px;line-height:1}
+  .prepaid__txt{display:grid;gap:2px;min-width:0}
+  .prepaid__txt>b{font:600 14.5px/1.3 var(--font-body)}
+  .prepaid__line{font-size:13px}
+  .prepaid__line b{font-size:15px;color:#0F2A5C}
+  .prepaid__note{font-size:11.5px;opacity:.85}
+  .prepaid__code{display:inline-block;border:1px dashed #5B7FC4;border-radius:6px;padding:0 6px;font-weight:700;letter-spacing:.05em;background:#fff}
+  .prepaid__btn{border:0;border-radius:999px;background:#1F4FA8;color:#fff;font:700 13px/1 var(--font-body);padding:10px 16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .prepaid__btn--remove{background:none;color:#14532D;font-weight:500;font-size:12px;text-decoration:underline;padding:6px 0}
+  .prepaid__btn.is-busy{opacity:.6;pointer-events:none}
+  .prepaid__on,.prepaid__note--on,.prepaid__btn--remove,.prepaid.is-on .prepaid__off,.prepaid.is-on .prepaid__note--off,.prepaid.is-on .prepaid__btn--apply{display:none}
+  .prepaid.is-on{background:#EAF7EF;border:1px solid #9FD3B0;color:#14532D}
+  .prepaid.is-on .prepaid__on,.prepaid.is-on .prepaid__note--on,.prepaid.is-on .prepaid__btn--remove{display:block}
+  .prepaid.is-on .prepaid__line b{color:#14532D}
+</style>
+{%- endif -%}

@@ -1,7 +1,7 @@
 <div class="wrap">
   <div class="perkbar">
-    <div>{% render 'icon', name: 'truck' %}<p><b>Free Delivery</b>{% if settings.cod_fee > 0 %}Online Payment Only{% else %}On every order · incl. COD{% endif %}</p></div>
-    <div>{% render 'icon', name: 'box' %}<p><b>COD Available</b>{% if settings.cod_fee > 0 %}+ ₹{{ settings.cod_fee }} Extra{% else %}No extra charge{% endif %}</p></div>
+    <div>{% render 'icon', name: 'truck' %}<p><b>Free Delivery</b>On every order · incl. COD</p></div>
+    <div>{% render 'icon', name: 'box' %}<p><b>COD Available</b>No extra charge</p></div>
     <div>{% render 'icon', name: 'percent' %}<p><b>Cart Discount</b>{{ settings.tier1_qty }}+ = {{ settings.tier1_pct }}% · {{ settings.tier2_qty }}+ = {{ settings.tier2_pct }}%</p></div>
     <div>{% render 'icon', name: 'whatsapp' %}<p><b>WhatsApp Support</b>We reply fast</p></div>
     <div>{% render 'icon', name: 'shield' %}<p><b>Secure Payment</b>via Razorpay</p></div>

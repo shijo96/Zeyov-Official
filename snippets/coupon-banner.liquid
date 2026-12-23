@@ -15,6 +15,7 @@
   <a class="coupon-banner__live" href="/discount/ZEYOV2027?redirect=%2Fcart">
     <span>🎄 Christmas &amp; New Year Offer · <b>10% OFF</b> on orders ₹1,099+</span>
     <span class="coupon-banner__code">Code: <b>ZEYOV2027</b></span>
+    {%- if settings.prepaid_enabled and settings.prepaid_code != blank -%}<span class="coupon-banner__plus">+ Pay online: extra ₹{{ settings.prepaid_amount }} off with <b>{{ settings.prepaid_code | upcase }}</b></span>{%- endif -%}
     <span class="coupon-banner__cta">Tap to apply →</span>
   </a>
 </div>
@@ -25,6 +26,7 @@
   .coupon-banner.is-soon .coupon-banner__live,.coupon-banner.is-live .coupon-banner__soon{display:none}
   .coupon-banner b{font-weight:700}
   .coupon-banner__code{display:inline-block;border:1px dashed rgba(255,255,255,.75);border-radius:6px;padding:2px 8px;letter-spacing:.06em}
+  .coupon-banner__plus{opacity:.95}
   .coupon-banner__cta{text-decoration:underline;text-underline-offset:3px}
   .coupon-banner__live:hover .coupon-banner__cta{opacity:.85}
 </style>
