@@ -22,7 +22,7 @@
     </div>
     <aside data-cart-foot {% if cart.item_count == 0 %}hidden{% endif %}>
       <div class="totals"><div class="grand"><span>Total</span><span>{{ cart.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' }}</span></div></div>
-      <form action="{{ routes.cart_url }}" method="post"><button class="btn btn--block" name="checkout">Checkout</button></form>
+      <form action="/checkout" method="get"><input type="hidden" name="discount" value="{{ cart.discount_codes | map: 'code' | join: ',' | escape }}"><button class="btn btn--block" type="submit">Checkout</button></form>
     </aside>
   </div>
 </div>

@@ -149,6 +149,8 @@
   const codeOk = (cart, code) => cartCodes(cart).some((c) => c.applicable && String(c.code).toUpperCase() === code);
   const codesWith = (cart, code) => upCodes(cart).filter((c) => c !== code).concat(code).join(',');
   const codesWithout = (cart, code) => upCodes(cart).filter((c) => c !== code).join(',');
+  // Checkout keeps codes from an earlier visit, so every checkout button sends the cart's current codes (?discount=...).
+  // That way a code removed in the cart (e.g. PREPAID50, to pay by COD) does not come back at checkout.
   // A /discount/CODE link also stores the code in a cookie that checkout re-applies, so clear it on Remove.
   function clearCodeCookie(code) {
     const m = document.cookie.match(/(?:^|;\s*)discount_code=([^;]*)/);
@@ -190,7 +192,6 @@
       if (ap) {
         cart = await setDiscount(codesWith(cart, PRE.code));
         if (!cart || !cart.items) throw new Error('update');
-        if (!hasCode(cart, PRE.code)) { await fetch(url(`discount/${encodeURIComponent(PRE.code)}`), { credentials: 'same-origin' }); cart = await getCart(); }
         toast(codeOk(cart, PRE.code) ? `${PRE.code} applied · ${money(PRE.amt)} OFF when you pay online` : `${PRE.code} saved · ${money(PRE.amt)} OFF on online payment for orders ${money(PRE.min)}+`);
       } else {
         cart = await setDiscount(codesWithout(cart, PRE.code));
@@ -261,7 +262,6 @@
       try {
         let cart = await setDiscount(codesWith(await getCart(), PROMO.code));
         let ok = cartCodes(cart).some((c) => c.applicable && c.code.toUpperCase() === PROMO.code);
-        if (!ok) { await fetch(url(`discount/${PROMO.code}`), { credentials: 'same-origin' }); cart = await getCart(); ok = cartCodes(cart).some((c) => c.applicable && c.code.toUpperCase() === PROMO.code); }
         cartCache = cart; renderCart(cart);
         if (ok) promoPop(Math.max(0, cart.items_subtotal_price - cart.total_price) || Math.round(cart.items_subtotal_price * PROMO.pct / 100));
         else toast('Could not apply the code. Please enter ZEYOV2027 at checkout.');
@@ -292,7 +292,7 @@
       keep = upCodes(cart).join(',');
       if (cart.item_count > 0) store.set(SNAP, { t: Date.now(), note: cart.note || '', attributes: cart.attributes || {}, items: cart.items.map((i) => ({ id: i.variant_id, quantity: i.quantity, properties: i.properties || {} })) });
     } catch (e) { /* offline: just continue */ }
-    const qs = [note ? `note=${encodeURIComponent(note)}` : '', keep ? `discount=${encodeURIComponent(keep)}` : ''].filter(Boolean).join('&');
+    const qs = [note ? `note=${encodeURIComponent(note)}` : '', `discount=${encodeURIComponent(keep)}`].filter(Boolean).join('&');
     const extra = qs ? `?${qs}` : '';
     location.href = url(`cart/${id}:${Math.max(1, parseInt(qty, 10) || 1)}${extra}`);
   }
@@ -375,7 +375,7 @@
     rows += `<div class="grand"><span>Total</span><span>${money(cart.total_price)}</span></div>`;
     const foot = `${promoHTML(cart)}${prepaidHTML(cart)}<div class="totals">${rows}</div>
       ${cart.items.some((i) => i.properties && i.properties['Design ID']) ? '<p class="drawer__paynote">Your cart has a custom Studio tee, so please pay online at checkout (UPI, card, net banking). Cash on Delivery is not available for custom designs.</p>' : ''}
-      <form action="${url('cart')}" method="post"><button class="btn btn--block" name="checkout" type="submit">Checkout · ${money(cart.total_price)} <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <form action="${url('checkout')}" method="get"><input type="hidden" name="discount" value="${esc(upCodes(cart).join(','))}"><button class="btn btn--block" type="submit">Checkout · ${money(cart.total_price)} <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
       <p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">Free delivery on all orders · Cash on Delivery at no extra charge${PRE.on ? ` · Pay online to save ${money(PRE.amt)}` : ''}</p>`;
     foots.forEach((f) => { f.innerHTML = foot; f.hidden = false; });
     paintPrepaid(cart);
