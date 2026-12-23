@@ -149,6 +149,13 @@
   const codeOk = (cart, code) => cartCodes(cart).some((c) => c.applicable && String(c.code).toUpperCase() === code);
   const codesWith = (cart, code) => upCodes(cart).filter((c) => c !== code).concat(code).join(',');
   const codesWithout = (cart, code) => upCodes(cart).filter((c) => c !== code).join(',');
+  // A /discount/CODE link also stores the code in a cookie that checkout re-applies, so clear it on Remove.
+  function clearCodeCookie(code) {
+    const m = document.cookie.match(/(?:^|;\s*)discount_code=([^;]*)/);
+    if (!m) return;
+    const left = decodeURIComponent(m[1]).split(',').map((c) => c.trim()).filter((c) => c && c.toUpperCase() !== code);
+    document.cookie = left.length ? `discount_code=${encodeURIComponent(left.join(','))}; path=/` : 'discount_code=; Max-Age=0; path=/';
+  }
   const preEligible = (it) => !(PRE.ex && String(it.product_title || '').toLowerCase().includes(PRE.ex));
   function preSaved(cart) {
     return cart.items.reduce((s, it) => s + (it.line_level_discount_allocations || []).filter((a) => { const d = a.discount_application || {}; return String(d.title || '').toUpperCase() === PRE.code || String(d.key || '').toUpperCase() === PRE.code; }).reduce((t, a) => t + (Number(a.amount) || 0), 0), 0);
@@ -188,6 +195,7 @@
       } else {
         cart = await setDiscount(codesWithout(cart, PRE.code));
         if (!cart || !cart.items) throw new Error('update');
+        clearCodeCookie(PRE.code);
         toast('Code removed · Cash on Delivery is available again');
       }
       cartCache = cart; renderCart(cart);
@@ -261,7 +269,7 @@
       return;
     }
     const rm = e.target.closest('[data-promo-remove]');
-    if (rm) { rm.disabled = true; try { const cart = await setDiscount(codesWithout(await getCart(), PROMO.code)); cartCache = cart; renderCart(cart); toast('Code removed'); } catch (err) { refreshCart(); } }
+    if (rm) { rm.disabled = true; try { const cart = await setDiscount(codesWithout(await getCart(), PROMO.code)); clearCodeCookie(PROMO.code); cartCache = cart; renderCart(cart); toast('Code removed'); } catch (err) { refreshCart(); } }
   });
 
   /* ---------- cart ---------- */
