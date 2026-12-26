@@ -520,6 +520,43 @@
     },
     "quotes": {
       "type": "testimonials",
+      "blocks": {
+        "review-saranjith": {
+          "type": "quote",
+          "settings": {
+            "quote": "Naruto + Kurama combo 🔥❤️ Design adipoli aanu! The split-face concept gives pure anime vibes. Naruto fansinu ithu definitely oru must-have aanu! Wearing the Nine-Tails power! 🦊🍥 Dattebayo!",
+            "name": "Saranjith Sanil",
+            "product": "Naruto Tee",
+            "rating": 5,
+            "verified": false
+          }
+        },
+        "review-prananv": {
+          "type": "quote",
+          "settings": {
+            "quote": "I'm really impressed. The fabric feels top-notch, the prints are lovely, and the stitching is clean and sturdy. The order arrived quickly, so shopping here was a delight.",
+            "name": "Prananv",
+            "product": "Christmas Tee",
+            "rating": 5,
+            "verified": false
+          }
+        },
+        "review-jincy": {
+          "type": "quote",
+          "settings": {
+            "quote": "Good quality fabric, prints and stitches..fast delivery. Amazing product experience",
+            "name": "JINCY P J",
+            "product": "Christmas Tee",
+            "rating": 5,
+            "verified": false
+          }
+        }
+      },
+      "block_order": [
+        "review-saranjith",
+        "review-prananv",
+        "review-jincy"
+      ],
       "settings": {
         "eyebrow": "Customer love",
         "heading": "Worn and reviewed",
