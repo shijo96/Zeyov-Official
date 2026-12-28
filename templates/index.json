@@ -225,7 +225,6 @@
         "g-os250-red",
         "g-os250-green"
       ],
-      "disabled": true,
       "settings": {
         "source": "collection",
         "collection": "new-arrivals",
@@ -253,6 +252,7 @@
     },
     "hero_rack_christmas_8ijjd4": {
       "type": "hero-rack-christmas",
+      "disabled": true,
       "settings": {
         "palette": "pine",
         "lights": true,
@@ -282,6 +282,10 @@
         "accent": "#e9c46a",
         "strip_text": ""
       }
+    },
+    "trust_strip": {
+      "type": "trust-badges",
+      "settings": {}
     },
     "xmas": {
       "type": "hero-christmas",
@@ -526,6 +530,7 @@
           "settings": {
             "quote": "Naruto + Kurama combo 🔥❤️ Design adipoli aanu! The split-face concept gives pure anime vibes. Naruto fansinu ithu definitely oru must-have aanu! Wearing the Nine-Tails power! 🦊🍥 Dattebayo!",
             "name": "Saranjith Sanil",
+            "place": "",
             "product": "Naruto Tee",
             "rating": 5,
             "verified": false
@@ -536,6 +541,7 @@
           "settings": {
             "quote": "I'm really impressed. The fabric feels top-notch, the prints are lovely, and the stitching is clean and sturdy. The order arrived quickly, so shopping here was a delight.",
             "name": "Prananv",
+            "place": "",
             "product": "Christmas Tee",
             "rating": 5,
             "verified": false
@@ -546,6 +552,7 @@
           "settings": {
             "quote": "Good quality fabric, prints and stitches..fast delivery. Amazing product experience",
             "name": "JINCY P J",
+            "place": "",
             "product": "Christmas Tee",
             "rating": 5,
             "verified": false
@@ -570,10 +577,6 @@
         "heading": "First look at every drop",
         "text": "New colours, restocks and members-only offers. No spam."
       }
-    },
-    "trust_strip": {
-      "type": "trust-badges",
-      "settings": {}
     }
   },
   "order": [
